@@ -103,7 +103,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: errorMsg, details: parseResult.error.format() }, { status: 400 });
     }
 
-    const { officeId, purpose, requestedBySignatoryId, fundSourceId, chargeToAccount, isDirectAcquisition, requestType, lineItems } = parseResult.data;
+    const { officeId, purpose, requestedBySignatoryId, cashAvailabilityName, cashAvailabilityDesignation, approvedByName, approvedByDesignation, fundSourceId, chargeToAccount, isDirectAcquisition, requestType, lineItems } = parseResult.data;
 
     const prNumber = parseResult.data.prNumber ? normalizePrNumber(parseResult.data.prNumber) : null;
     const fiscalYear = parseResult.data.fiscalYear || (prNumber ? fiscalYearFromPrNumber(prNumber) : null) || new Date().getFullYear();
@@ -145,6 +145,10 @@ export async function POST(req: NextRequest) {
           officeId,
           requestedById: user.id,
           requestedBySignatoryId: requestedBySignatoryId || null,
+          cashAvailabilityName: cashAvailabilityName || null,
+          cashAvailabilityDesignation: cashAvailabilityDesignation || null,
+          approvedByName: approvedByName || null,
+          approvedByDesignation: approvedByDesignation || null,
           purpose,
           fundSourceId: fundSourceId || null,
           chargeToAccount,

@@ -32,6 +32,10 @@ interface PRFormValues {
   purpose: string;
   chargeToAccount: string;
   requestedBySignatoryId: string;
+  cashAvailabilityName: string;
+  cashAvailabilityDesignation: string;
+  approvedByName: string;
+  approvedByDesignation: string;
   isDirectAcquisition?: boolean;
   requestType?: string;
   lineItems: PrLineItem[];
@@ -84,6 +88,10 @@ export default function PurchaseRequestEditor() {
       purpose: "",
       chargeToAccount: "",
       requestedBySignatoryId: "",
+      cashAvailabilityName: "EDSEL J. AMBUBUYOG",
+      cashAvailabilityDesignation: "Municipal Treasurer",
+      approvedByName: "HON. TOMAS U. ESTOPEREZ JR.",
+      approvedByDesignation: "Municipal Mayor",
       requestType: "PURCHASE",
       lineItems: [],
     }
@@ -95,6 +103,66 @@ export default function PurchaseRequestEditor() {
   const line0Ref = useRef<HTMLInputElement>(null);
   const line1Ref = useRef<HTMLInputElement>(null);
   const line2Ref = useRef<HTMLInputElement>(null);
+
+  // Excel-like 2x2 grid refs and keyboard navigation for inline PR signatories
+  const cashNameRef = useRef<HTMLInputElement>(null);
+  const cashDesigRef = useRef<HTMLInputElement>(null);
+  const approvedNameRef = useRef<HTMLInputElement>(null);
+  const approvedDesigRef = useRef<HTMLInputElement>(null);
+
+  const handleSignatoryKeyDown = (
+    row: 0 | 1,
+    col: 0 | 1,
+    e: React.KeyboardEvent<HTMLInputElement>
+  ) => {
+    const grid = [
+      [cashNameRef, approvedNameRef],
+      [cashDesigRef, approvedDesigRef],
+    ];
+    const focusCell = (r: number, c: number) => {
+      const target = grid[r]?.[c]?.current;
+      if (target) {
+        target.focus();
+        target.select();
+      }
+    };
+
+    if (e.key === "Escape") {
+      e.preventDefault();
+      e.currentTarget.blur();
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      if (row === 0) {
+        focusCell(1, col);
+      } else if (col === 0) {
+        focusCell(0, 1);
+      } else {
+        e.currentTarget.blur();
+      }
+    } else if (e.key === "ArrowDown") {
+      if (row === 0) {
+        e.preventDefault();
+        focusCell(1, col);
+      }
+    } else if (e.key === "ArrowUp") {
+      if (row === 1) {
+        e.preventDefault();
+        focusCell(0, col);
+      }
+    } else if (e.key === "ArrowRight") {
+      const input = e.currentTarget;
+      if (col === 0 && input.selectionStart === input.value.length && input.selectionEnd === input.value.length) {
+        e.preventDefault();
+        focusCell(row, 1);
+      }
+    } else if (e.key === "ArrowLeft") {
+      const input = e.currentTarget;
+      if (col === 1 && input.selectionStart === 0 && input.selectionEnd === 0) {
+        e.preventDefault();
+        focusCell(row, 0);
+      }
+    }
+  };
 
   const splitPurposeIntoLines = (text: string): [string, string, string] => {
     if (!text) return ["", "", ""];
@@ -283,10 +351,23 @@ export default function PurchaseRequestEditor() {
           fetchSafe("/api/signatories")
         ]);
 
+        const loadedSignatories = Array.isArray(signatoriesRes) ? signatoriesRes : [];
+        const defaultCashSig =
+          loadedSignatories.find((s: any) => s.isActive !== false && (s.role === "MUNICIPAL_TREASURER" || s.role === "TREASURER")) ||
+          loadedSignatories.find((s: any) => s.isActive !== false && s.position?.toLowerCase().includes("treasurer"));
+        const defaultApprovedSig =
+          loadedSignatories.find((s: any) => s.isActive !== false && (s.role === "HOPE" || s.role === "APPROVING_OFFICIAL")) ||
+          loadedSignatories.find((s: any) => s.isActive !== false && s.position?.toLowerCase().includes("mayor"));
+
+        const defaultCashName = defaultCashSig?.name || "EDSEL J. AMBUBUYOG";
+        const defaultCashDesignation = defaultCashSig?.position || "Municipal Treasurer";
+        const defaultApprovedName = defaultApprovedSig?.name || "HON. TOMAS U. ESTOPEREZ JR.";
+        const defaultApprovedDesignation = defaultApprovedSig?.position || "Municipal Mayor";
+
         setOffices(Array.isArray(officesRes) ? officesRes : []);
         setFundSources(Array.isArray(fundsRes) ? fundsRes : []);
         setItems(Array.isArray(itemsRes) ? itemsRes : []);
-        setSignatories(Array.isArray(signatoriesRes) ? signatoriesRes : []);
+        setSignatories(loadedSignatories);
 
         if (!isNew) {
           const prRes = await fetch(`/api/purchase-requests/${params.id}`);
@@ -309,6 +390,10 @@ export default function PurchaseRequestEditor() {
               isDirectAcquisition: pr.isDirectAcquisition || false,
               requestType: pr.requestType || "PURCHASE",
               requestedBySignatoryId: pr.requestedBySignatoryId || "",
+              cashAvailabilityName: pr.cashAvailabilityName ?? defaultCashName,
+              cashAvailabilityDesignation: pr.cashAvailabilityDesignation ?? defaultCashDesignation,
+              approvedByName: pr.approvedByName ?? defaultApprovedName,
+              approvedByDesignation: pr.approvedByDesignation ?? defaultApprovedDesignation,
               lineItems: pr.lineItems.map((li: any) => ({
                 itemId: li.itemId,
                 description: li.description,
@@ -336,6 +421,10 @@ export default function PurchaseRequestEditor() {
               isDirectAcquisition: pr.isDirectAcquisition || false,
               requestType: pr.requestType || "PURCHASE",
               requestedBySignatoryId: pr.requestedBySignatoryId || "",
+              cashAvailabilityName: pr.cashAvailabilityName ?? defaultCashName,
+              cashAvailabilityDesignation: pr.cashAvailabilityDesignation ?? defaultCashDesignation,
+              approvedByName: pr.approvedByName ?? defaultApprovedName,
+              approvedByDesignation: pr.approvedByDesignation ?? defaultApprovedDesignation,
               lineItems: pr.lineItems.map((li: any) => ({
                 itemId: li.itemId,
                 description: li.description,
@@ -346,6 +435,11 @@ export default function PurchaseRequestEditor() {
             });
             toast.success("Loaded PR data for duplication");
           }
+        } else {
+          setValue("cashAvailabilityName", defaultCashName);
+          setValue("cashAvailabilityDesignation", defaultCashDesignation);
+          setValue("approvedByName", defaultApprovedName);
+          setValue("approvedByDesignation", defaultApprovedDesignation);
         }
       } catch (err) {
         console.error(err);
@@ -685,6 +779,10 @@ export default function PurchaseRequestEditor() {
       purpose: data.purpose.trim(),
       fundSourceId: data.fundSourceId || null,
       requestedBySignatoryId: data.requestedBySignatoryId || null,
+      cashAvailabilityName: data.cashAvailabilityName?.trim() || null,
+      cashAvailabilityDesignation: data.cashAvailabilityDesignation?.trim() || null,
+      approvedByName: data.approvedByName?.trim() || null,
+      approvedByDesignation: data.approvedByDesignation?.trim() || null,
       chargeToAccount: data.chargeToAccount || null,
     };
 
@@ -1103,16 +1201,72 @@ export default function PurchaseRequestEditor() {
                             <td className="border border-black py-1 px-1 font-bold uppercase text-[12px] leading-tight">
                               {signatories.find(s => s.id === watchAllFields.requestedBySignatoryId)?.name || ""}
                             </td>
-                            <td className="border border-black py-1 px-1 font-bold uppercase text-[12px] leading-tight">EDSEL J. AMBUBUYOG</td>
-                            <td className="border border-black border-r-0 py-1 px-1 font-bold uppercase text-[12px] leading-tight">HON. TOMAS U. ESTOPEREZ JR.</td>
+                            <td className={`border border-black p-0 font-bold uppercase text-[12px] leading-tight transition-colors ${!isReadOnly ? "hover:bg-blue-50/50 focus-within:ring-2 focus-within:ring-blue-500 focus-within:ring-inset focus-within:bg-blue-50/20" : ""}`}>
+                              <input
+                                ref={cashNameRef}
+                                type="text"
+                                value={watchAllFields.cashAvailabilityName ?? ""}
+                                onChange={(e) => setValue("cashAvailabilityName", e.target.value, { shouldDirty: true, shouldTouch: true })}
+                                onKeyDown={(e) => handleSignatoryKeyDown(0, 0, e)}
+                                disabled={isReadOnly}
+                                placeholder="Printed Name"
+                                className="w-full h-full bg-transparent border-none outline-none py-1 px-1 text-center font-bold uppercase text-[12px] leading-tight text-black placeholder:text-slate-300 placeholder:font-normal placeholder:normal-case print:hidden cursor-cell focus:cursor-text"
+                              />
+                              <span className="hidden print:block py-1 px-1 font-bold uppercase text-[12px] leading-tight">
+                                {watchAllFields.cashAvailabilityName || ""}
+                              </span>
+                            </td>
+                            <td className={`border border-black border-r-0 p-0 font-bold uppercase text-[12px] leading-tight transition-colors ${!isReadOnly ? "hover:bg-blue-50/50 focus-within:ring-2 focus-within:ring-blue-500 focus-within:ring-inset focus-within:bg-blue-50/20" : ""}`}>
+                              <input
+                                ref={approvedNameRef}
+                                type="text"
+                                value={watchAllFields.approvedByName ?? ""}
+                                onChange={(e) => setValue("approvedByName", e.target.value, { shouldDirty: true, shouldTouch: true })}
+                                onKeyDown={(e) => handleSignatoryKeyDown(0, 1, e)}
+                                disabled={isReadOnly}
+                                placeholder="Printed Name"
+                                className="w-full h-full bg-transparent border-none outline-none py-1 px-1 text-center font-bold uppercase text-[12px] leading-tight text-black placeholder:text-slate-300 placeholder:font-normal placeholder:normal-case print:hidden cursor-cell focus:cursor-text"
+                              />
+                              <span className="hidden print:block py-1 px-1 font-bold uppercase text-[12px] leading-tight">
+                                {watchAllFields.approvedByName || ""}
+                              </span>
+                            </td>
                           </tr>
                           <tr className="border-none">
                             <td className="border border-black border-l-0 border-t-0 border-b-0 py-0 px-1 pl-2 italic text-left h-[30px] text-[13px] leading-tight">Designation:</td>
                             <td className="border border-black border-b-0 py-0 px-1 text-[13px] leading-tight">
                               {signatories.find(s => s.id === watchAllFields.requestedBySignatoryId)?.position || ""}
                             </td>
-                            <td className="border border-black border-b-0 py-0 px-1 text-[13px] leading-tight">Municipal Treasurer</td>
-                            <td className="border border-black border-b-0 border-r-0 py-0 px-1 text-[13px] leading-tight">Municipal Mayor</td>
+                            <td className={`border border-black border-b-0 p-0 text-[13px] leading-tight transition-colors ${!isReadOnly ? "hover:bg-blue-50/50 focus-within:ring-2 focus-within:ring-blue-500 focus-within:ring-inset focus-within:bg-blue-50/20" : ""}`}>
+                              <input
+                                ref={cashDesigRef}
+                                type="text"
+                                value={watchAllFields.cashAvailabilityDesignation ?? ""}
+                                onChange={(e) => setValue("cashAvailabilityDesignation", e.target.value, { shouldDirty: true, shouldTouch: true })}
+                                onKeyDown={(e) => handleSignatoryKeyDown(1, 0, e)}
+                                disabled={isReadOnly}
+                                placeholder="Designation"
+                                className="w-full h-full bg-transparent border-none outline-none py-0.5 px-1 text-center text-[13px] leading-tight text-black placeholder:text-slate-300 print:hidden cursor-cell focus:cursor-text"
+                              />
+                              <span className="hidden print:block py-0 px-1 text-[13px] leading-tight">
+                                {watchAllFields.cashAvailabilityDesignation || ""}
+                              </span>
+                            </td>
+                            <td className={`border border-black border-b-0 border-r-0 p-0 text-[13px] leading-tight transition-colors ${!isReadOnly ? "hover:bg-blue-50/50 focus-within:ring-2 focus-within:ring-blue-500 focus-within:ring-inset focus-within:bg-blue-50/20" : ""}`}>
+                              <input
+                                ref={approvedDesigRef}
+                                type="text"
+                                value={watchAllFields.approvedByDesignation ?? ""}
+                                onChange={(e) => setValue("approvedByDesignation", e.target.value, { shouldDirty: true, shouldTouch: true })}
+                                onKeyDown={(e) => handleSignatoryKeyDown(1, 1, e)}
+                                disabled={isReadOnly}
+                                placeholder="Designation"
+                                className="w-full h-full bg-transparent border-none outline-none py-0.5 px-1 text-center text-[13px] leading-tight text-black placeholder:text-slate-300 print:hidden cursor-cell focus:cursor-text"
+                              />
+                              <span className="hidden print:block py-0 px-1 text-[13px] leading-tight">
+                                {watchAllFields.approvedByDesignation || ""}
+                              </span>
+                            </td>
                           </tr>
                         </tbody>
                       </table>

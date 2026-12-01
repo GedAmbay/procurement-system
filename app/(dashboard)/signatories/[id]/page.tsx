@@ -80,6 +80,7 @@ const SIGNATORY_ROLES = [
   { value: "INSPECTION_OFFICER", label: "Inspection Officer / Committee" },
   { value: "END_USER", label: "End User / Requisitioning Officer" },
   { value: "BUDGET_OFFICER", label: "Budget Officer" },
+  { value: "MUNICIPAL_TREASURER", label: "Municipal Treasurer" },
   { value: "APPROVING_OFFICIAL", label: "Approving Official" },
 ];
 
@@ -105,6 +106,7 @@ function getRoleLabel(role: string): string {
     INSPECTION_OFFICER: "Inspection Committee",
     END_USER: "End User",
     BUDGET_OFFICER: "Budget Officer",
+    MUNICIPAL_TREASURER: "Municipal Treasurer",
     APPROVING_OFFICIAL: "Approving Official",
   };
   return map[role] || role;

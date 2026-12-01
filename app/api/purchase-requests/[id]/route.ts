@@ -78,7 +78,7 @@ export async function PATCH(
       return NextResponse.json({ error: errorMsg, details: parseResult.error.format() }, { status: 400 });
     }
 
-    const { officeId, purpose, requestedBySignatoryId, fundSourceId, chargeToAccount, isDirectAcquisition, requestType, lineItems } = parseResult.data;
+    const { officeId, purpose, requestedBySignatoryId, cashAvailabilityName, cashAvailabilityDesignation, approvedByName, approvedByDesignation, fundSourceId, chargeToAccount, isDirectAcquisition, requestType, lineItems } = parseResult.data;
     const newPrNumber = parseResult.data.prNumber ? normalizePrNumber(parseResult.data.prNumber) : (parseResult.data.prNumber === null ? null : pr.prNumber);
     const newFiscalYear = parseResult.data.fiscalYear || (newPrNumber ? fiscalYearFromPrNumber(newPrNumber) : null) || pr.fiscalYear;
 
@@ -161,6 +161,10 @@ export async function PATCH(
           officeId,
           purpose,
           requestedBySignatoryId: requestedBySignatoryId || null,
+          cashAvailabilityName: cashAvailabilityName || null,
+          cashAvailabilityDesignation: cashAvailabilityDesignation || null,
+          approvedByName: approvedByName || null,
+          approvedByDesignation: approvedByDesignation || null,
           fundSourceId: fundSourceId || null,
           chargeToAccount,
           isDirectAcquisition,
