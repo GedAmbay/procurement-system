@@ -752,13 +752,27 @@ export default function DataTable<T extends { id: string; isActive?: boolean }>(
                   return (
                     <tr
                       key={row.id}
+                      onClick={(e) => {
+                        if (!hasRowActions) return;
+                        const target = e.target as HTMLElement;
+                        if (target.closest("a, button, input, select, textarea, [role='button']")) {
+                          return;
+                        }
+                        toggleSelectOne(row.id);
+                      }}
                       onDoubleClick={() => {
                         if (onRowDoubleClick) onRowDoubleClick(row);
                         else if (onEdit) onEdit(row);
                         else if (onView) onView(row);
                       }}
-                      className={`transition-colors duration-150 ${row.isActive === false ? "opacity-60" : ""
-                        } ${isSelected ? "bg-blue-50/60" : "hover:bg-slate-50/80"}`}
+                      className={`group/row transition-colors duration-150 ${row.isActive === false ? "opacity-60" : ""
+                        } ${hasRowActions ? "cursor-pointer select-none" : ""} ${
+                          isSelected
+                            ? "bg-blue-50/80 hover:bg-blue-100/70"
+                            : hasRowActions
+                              ? "hover:bg-blue-50"
+                              : "hover:bg-slate-50"
+                        }`}
                     >
                       {/* Checkbox column */}
                       {hasRowActions && (
@@ -767,6 +781,7 @@ export default function DataTable<T extends { id: string; isActive?: boolean }>(
                             type="checkbox"
                             checked={isSelected}
                             onChange={() => toggleSelectOne(row.id)}
+                            onClick={(e) => e.stopPropagation()}
                             aria-label={`Select row ${row.id}`}
                             className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
                           />

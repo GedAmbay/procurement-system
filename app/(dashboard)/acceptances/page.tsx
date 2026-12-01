@@ -3,8 +3,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { CheckSquare, Eye, Printer, Clock, CheckCircle2, User } from "lucide-react";
+import { CheckSquare, Eye, Printer, Clock, CheckCircle2, FolderOpen } from "lucide-react";
 import DataTable from "@/components/ui/data-table";
+import ModifiedDateCell from "@/components/ui/modified-date-cell";
 import FormModal from "@/components/ui/form-modal";
 import StatusBadge from "@/components/ui/status-badge";
 import { toast } from "sonner";
@@ -21,7 +22,13 @@ interface Acceptance {
   poId: string;
   airNumber?: string | null;
   AIRNumber?: string | null;
-  po: { poNumber: string; supplier: { name: string } };
+  po: {
+    poNumber: string;
+    supplier: { name: string };
+    prId?: string | null;
+    pr?: { id?: string };
+    abstract?: { rfq?: { prId?: string; pr?: { id?: string } } };
+  };
   status: string;
   lastModifiedBy?: string | null;
   createdAt: string;
@@ -119,31 +126,16 @@ export default function AcceptancesPage() {
       render: (row: Acceptance) => <StatusBadge status={row.status} />,
     },
     {
-      key: "lastModifiedBy",
-      label: "Modified By",
-      width: "16%",
-      align: "left",
-      render: (row: Acceptance) => (
-        <div className="inline-flex items-center gap-1.5 text-xs text-slate-600 font-medium">
-          <User size={13} className="text-slate-400 shrink-0" />
-          <span>{row.lastModifiedBy || "—"}</span>
-        </div>
-      ),
-    },
-    {
       key: "updatedAt",
       label: "Date Modified",
-      width: "12%",
+      width: "155px",
       align: "left",
       sortable: true,
       render: (row: Acceptance) => (
-        <span className="text-slate-600 text-xs whitespace-nowrap">
-          {new Date(row.updatedAt || row.createdAt).toLocaleDateString("en-US", {
-            month: "short",
-            day: "numeric",
-            year: "numeric",
-          })}
-        </span>
+        <ModifiedDateCell
+          date={row.updatedAt || row.createdAt}
+          modifiedBy={row.lastModifiedBy}
+        />
       ),
     }
   ];
@@ -160,6 +152,22 @@ export default function AcceptancesPage() {
         onAdd={openAddModal}
         onView={(row) => router.push(`/acceptances/hub/${row.poId}`)}
         onEdit={(row) => router.push(`/acceptances/hub/${row.poId}`)}
+        customActions={[
+          {
+            label: "Open Folder",
+            icon: <FolderOpen size={16} />,
+            onClick: (row) => {
+              const prId =
+                row.po?.prId ||
+                row.po?.pr?.id ||
+                row.po?.abstract?.rfq?.prId ||
+                row.po?.abstract?.rfq?.pr?.id;
+              if (prId) {
+                router.push(`/procurement-folders/${prId}`);
+              }
+            },
+          },
+        ]}
         emptyIcon={<CheckSquare size={40} style={{ opacity: 0.3 }} />}
         emptyText="No Acceptance & Inspection Reports found"
         filterKey="status"

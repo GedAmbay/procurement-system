@@ -1048,7 +1048,7 @@ export default function PurchaseRequestEditor() {
                               onChange={(e) => handlePurposeLineChange(1, e.target.value)}
                               onKeyDown={(e) => handlePurposeLineKeyDown(1, e)}
                               disabled={isReadOnly}
-                              placeholder={isReadOnly ? "" : "Click to enter 2nd line..."}
+                              placeholder={isReadOnly ? "" : ""}
                               className="w-full bg-transparent border-none outline-none text-left px-1 text-sm font-normal text-black placeholder:text-slate-300 placeholder:italic print:hidden cursor-text"
                               style={{ lineHeight: "1.2rem", height: "1.3rem" }}
                             />
@@ -1066,7 +1066,7 @@ export default function PurchaseRequestEditor() {
                               onChange={(e) => handlePurposeLineChange(2, e.target.value)}
                               onKeyDown={(e) => handlePurposeLineKeyDown(2, e)}
                               disabled={isReadOnly}
-                              placeholder={isReadOnly ? "" : "Click to enter 3rd line..."}
+                              placeholder={isReadOnly ? "" : ""}
                               className="w-full bg-transparent border-none outline-none text-left px-1 text-sm font-normal text-black placeholder:text-slate-300 placeholder:italic print:hidden cursor-text"
                               style={{ lineHeight: "1.2rem", height: "1.3rem" }}
                             />
@@ -1241,7 +1241,7 @@ export default function PurchaseRequestEditor() {
                       className="w-4 h-4 text-blue-600 rounded border-slate-300 focus:ring-blue-500"
                     />
                     <label htmlFor="showPrNoCheckbox" className="text-xs font-medium text-slate-700 cursor-pointer select-none">
-                      Print {isJob ? "JR" : "PR"} number on the document
+                      Show {isJob ? "JR" : "PR"} number
                     </label>
                   </div>
                 </div>
@@ -1296,8 +1296,8 @@ export default function PurchaseRequestEditor() {
                     <label
                       onClick={() => !isReadOnly && setValue("isDirectAcquisition", false)}
                       className={`p-2.5 rounded-xl border flex items-start gap-2.5 cursor-pointer transition-colors ${!watchAllFields.isDirectAcquisition
-                          ? "border-blue-400 bg-blue-50/50"
-                          : "border-slate-200 hover:bg-slate-50"
+                        ? "border-blue-400 bg-blue-50/50"
+                        : "border-slate-200 hover:bg-slate-50"
                         }`}
                     >
                       <input
@@ -1316,8 +1316,8 @@ export default function PurchaseRequestEditor() {
                     <label
                       onClick={() => !isReadOnly && setValue("isDirectAcquisition", true)}
                       className={`p-2.5 rounded-xl border flex items-start gap-2.5 cursor-pointer transition-colors ${watchAllFields.isDirectAcquisition
-                          ? "border-blue-400 bg-blue-50/50"
-                          : "border-slate-200 hover:bg-slate-50"
+                        ? "border-blue-400 bg-blue-50/50"
+                        : "border-slate-200 hover:bg-slate-50"
                         }`}
                     >
                       <input
@@ -1460,7 +1460,7 @@ export default function PurchaseRequestEditor() {
                   />
                   {/* Quick pills */}
                   <div className="flex flex-wrap gap-1.5 mt-2">
-                    {["Unit", "Pc", "Set", "Box", "Ream", "Lot"].map((u) => {
+                    {["Unit", "Set", "Box", "Ream", "Piece", "Job Order"].map((u) => {
                       const isSelected = (activeMain.item.unit || "").toLowerCase() === u.toLowerCase();
                       return (
                         <button
@@ -1468,8 +1468,8 @@ export default function PurchaseRequestEditor() {
                           type="button"
                           onClick={() => !isReadOnly && updateItemAt(activeMain.rawIndex, { unit: u })}
                           className={`px-2.5 py-0.5 rounded-full text-xs font-semibold border transition-colors ${isSelected
-                              ? "bg-blue-600 text-white border-blue-600 shadow-2xs"
-                              : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+                            ? "bg-blue-600 text-white border-blue-600 shadow-2xs"
+                            : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
                             }`}
                         >
                           {u}

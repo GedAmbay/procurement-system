@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { FileText, Printer, Eye, CheckCircle2, XCircle, Clock, Send, FolderOpen, User } from "lucide-react";
+import { FileText, Printer, Eye, CheckCircle2, XCircle, Clock, Send, FolderOpen } from "lucide-react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import DataTable from "@/components/ui/data-table";
+import ModifiedDateCell from "@/components/ui/modified-date-cell";
 import { formatCurrency, PR_STATUS_LABELS } from "@/lib/utils";
 
 interface PR {
@@ -94,33 +95,17 @@ export default function PurchaseRequestsPage() {
     },
 
     {
-      key: "lastModifiedBy",
-      label: "Modified By",
-      align: "left",
-      render: (row: PR) => (
-        <div className="inline-flex items-center gap-1.5 text-xs text-slate-600 font-medium">
-          <User size={13} className="text-slate-400 shrink-0" />
-          <span>{row.lastModifiedBy || row.requestedBy?.name || "—"}</span>
-        </div>
-      ),
-      width: "160px",
-    },
-
-    {
       key: "updatedAt",
       label: "Date Modified",
       align: "left",
       sortable: true,
       render: (row: PR) => (
-        <span className="text-slate-600 text-xs whitespace-nowrap">
-          {new Date(row.updatedAt || row.createdAt).toLocaleDateString("en-US", {
-            month: "short",
-            day: "numeric",
-            year: "numeric",
-          })}
-        </span>
+        <ModifiedDateCell
+          date={row.updatedAt || row.createdAt}
+          modifiedBy={row.lastModifiedBy || row.requestedBy?.name}
+        />
       ),
-      width: "130px",
+      width: "155px",
     },
   ];
 

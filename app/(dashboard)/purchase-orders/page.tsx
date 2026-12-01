@@ -4,18 +4,21 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import DataTable from "@/components/ui/data-table";
+import ModifiedDateCell from "@/components/ui/modified-date-cell";
 import StatusBadge from "@/components/ui/status-badge";
 import { formatCurrency } from "@/lib/utils";
-import { FileText, Truck, Clock, CheckCircle2, FileSignature, User } from "lucide-react";
+import { FileText, Truck, Clock, CheckCircle2, FileSignature, FolderOpen } from "lucide-react";
 
 interface PO {
   id: string;
   poNumber?: string | null;
   orderType?: string;
-  pr?: { prNumber?: string | null; purpose: string; office: { name: string; code: string }; isDirectAcquisition: boolean; requestType?: string };
+  prId?: string | null;
+  pr?: { id?: string; prNumber?: string | null; purpose: string; office: { name: string; code: string }; isDirectAcquisition: boolean; requestType?: string };
   abstract?: {
     rfq: {
-      pr: { prNumber?: string | null; purpose: string; office: { name: string; code: string }; isDirectAcquisition: boolean; requestType?: string };
+      prId?: string;
+      pr: { id?: string; prNumber?: string | null; purpose: string; office: { name: string; code: string }; isDirectAcquisition: boolean; requestType?: string };
       quotations?: { supplier?: { name: string }; totalAmount: number }[];
     }
   };
@@ -134,32 +137,17 @@ export default function PurchaseOrdersPage() {
       width: "140px",
     },
     {
-      key: "lastModifiedBy",
-      label: "Modified By",
-      align: "left",
-      render: (row: PO) => (
-        <div className="inline-flex items-center gap-1.5 text-xs text-slate-600 font-medium">
-          <User size={13} className="text-slate-400 shrink-0" />
-          <span>{row.lastModifiedBy || "—"}</span>
-        </div>
-      ),
-      width: "160px",
-    },
-    {
       key: "updatedAt",
       label: "Date Modified",
       align: "left",
       sortable: true,
       render: (row: PO) => (
-        <span className="text-slate-600 text-xs whitespace-nowrap">
-          {new Date(row.updatedAt || row.createdAt).toLocaleDateString("en-US", {
-            month: "short",
-            day: "numeric",
-            year: "numeric",
-          })}
-        </span>
+        <ModifiedDateCell
+          date={row.updatedAt || row.createdAt}
+          modifiedBy={row.lastModifiedBy}
+        />
       ),
-      width: "130px",
+      width: "155px",
     }
   ];
 
@@ -188,6 +176,22 @@ export default function PurchaseOrdersPage() {
         onEdit={handleEdit}
         onRowDoubleClick={handleEdit}
         onDelete={handleDelete}
+        customActions={[
+          {
+            label: "Open Folder",
+            icon: <FolderOpen size={16} />,
+            onClick: (row) => {
+              const prId =
+                row.prId ||
+                row.pr?.id ||
+                row.abstract?.rfq?.prId ||
+                row.abstract?.rfq?.pr?.id;
+              if (prId) {
+                router.push(`/procurement-folders/${prId}`);
+              }
+            },
+          },
+        ]}
         emptyIcon={<Truck size={40} style={{ opacity: 0.3 }} />}
         emptyText="No Purchase Orders found."
         filterKey="status"

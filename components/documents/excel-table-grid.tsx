@@ -92,13 +92,13 @@ export function ExcelTableGrid({
     }
 
     const newItems = [...currentList];
-    // If committing to an appended row that doesn't exist yet, create items as main items
+    // If committing to an appended row that doesn't exist yet, create a blank row
     while (newItems.length <= row) {
       newItems.push({
         itemId: null,
         description: "",
-        unit: "Unit",
-        quantity: 1,
+        unit: "",
+        quantity: "",
         unitCost: "",
       });
     }

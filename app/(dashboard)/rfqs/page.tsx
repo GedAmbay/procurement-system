@@ -21,9 +21,10 @@ import {
   Check,
   CheckCircle2,
   PackageSearch,
-  User,
+  FolderOpen,
 } from "lucide-react";
 import LoaderWave from "@/components/ui/loader-wave";
+import ModifiedDateCell from "@/components/ui/modified-date-cell";
 import FormModal from "@/components/ui/form-modal";
 import ConfirmModal from "@/components/ui/confirm-modal";
 import CustomSelect from "@/components/ui/custom-select";
@@ -34,7 +35,9 @@ import { toast } from "sonner";
 interface RFQ {
   id: string;
   rfqNumber: string;
+  prId?: string;
   pr: {
+    id?: string;
     prNumber?: string | null;
     purpose: string;
     totalAmount: number;
@@ -339,7 +342,7 @@ export default function RFQPage() {
           />
           <input
             type="text"
-            placeholder="Search quotation no., office or purpose..."
+            placeholder="Search..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full h-11 pl-10 pr-4 rounded-xl border border-slate-200 bg-white text-sm text-slate-800 placeholder:text-slate-400 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition shadow-sm"
@@ -593,14 +596,9 @@ export default function RFQPage() {
                     </div>
                   </th>
 
-                  {/* Modified By */}
-                  <th className="px-4 py-3.5">
-                    <span>Modified By</span>
-                  </th>
-
                   {/* Date Modified */}
                   <th
-                    className="px-4 py-3.5 cursor-pointer hover:text-slate-900"
+                    className="px-4 py-3.5 pr-6 cursor-pointer hover:text-slate-900"
                     onClick={() => toggleSort("updatedAt")}
                   >
                     <div className="inline-flex items-center gap-1">
@@ -622,8 +620,17 @@ export default function RFQPage() {
                   return (
                     <tr
                       key={rfq.id}
+                      onClick={(e) => {
+                        const target = e.target as HTMLElement;
+                        if (target.closest("a, button, input, select, textarea, [role='button']")) {
+                          return;
+                        }
+                        toggleSelectOne(rfq.id);
+                      }}
                       onDoubleClick={() => router.push(`/rfqs/${rfq.id}`)}
-                      className={`transition-colors duration-150 ${isSelected ? "bg-blue-50/60" : "hover:bg-slate-50/80"
+                      className={`group/row transition-colors duration-150 cursor-pointer select-none ${isSelected
+                          ? "bg-blue-50/80 hover:bg-blue-100/70"
+                          : "hover:bg-blue-50"
                         }`}
                     >
                       {/* Row Checkbox */}
@@ -632,6 +639,7 @@ export default function RFQPage() {
                           type="checkbox"
                           checked={isSelected}
                           onChange={() => toggleSelectOne(rfq.id)}
+                          onClick={(e) => e.stopPropagation()}
                           aria-label={`Select RFQ ${rfq.rfqNumber || rfq.id}`}
                           className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
                         />
@@ -676,21 +684,12 @@ export default function RFQPage() {
                         <StatusBadge status={rfq.status} />
                       </td>
 
-                      {/* Modified By */}
-                      <td className="px-4 py-4 whitespace-nowrap text-slate-600 text-xs">
-                        <div className="inline-flex items-center gap-1.5 font-medium">
-                          <User size={13} className="text-slate-400 shrink-0" />
-                          <span>{rfq.lastModifiedBy || "—"}</span>
-                        </div>
-                      </td>
-
                       {/* Date Modified */}
-                      <td className="px-4 py-4 whitespace-nowrap text-slate-600 text-xs">
-                        {new Date(rfq.updatedAt || rfq.createdAt).toLocaleDateString("en-US", {
-                          month: "short",
-                          day: "numeric",
-                          year: "numeric",
-                        })}
+                      <td className="px-4 py-4 pr-6 whitespace-nowrap">
+                        <ModifiedDateCell
+                          date={rfq.updatedAt || rfq.createdAt}
+                          modifiedBy={rfq.lastModifiedBy}
+                        />
                       </td>
                     </tr>
                   );
@@ -826,6 +825,24 @@ export default function RFQPage() {
                 >
                   <Copy size={14} className="text-slate-400" />
                   <span>Duplicate</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const selectedRfq = rfqs.find((r) => r.id === selectedIds[0]);
+                    const prId = selectedRfq?.prId || selectedRfq?.pr?.id;
+                    if (prId) {
+                      router.push(`/procurement-folders/${prId}`);
+                    } else {
+                      toast.error("No linked Purchase Request folder found");
+                    }
+                    setSelectedIds([]);
+                    setShowMoreActions(false);
+                  }}
+                  className="w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2"
+                >
+                  <FolderOpen size={14} className="text-slate-400" />
+                  <span>Open Folder</span>
                 </button>
                 <div className="h-px bg-slate-100 my-1" />
                 <button

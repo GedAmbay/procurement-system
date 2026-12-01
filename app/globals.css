@@ -36,7 +36,7 @@
   --shadow-neu-inner-sm: inset 3px 3px 6px var(--sh-d), inset -3px -3px 6px var(--sh-l);
   --shadow-neu-drop-hover: 5px 5px 12px var(--sh-d), -5px -5px 12px var(--sh-l);
 
-  --system-zoom: 0.85;
+  --system-zoom: 0.83;
   --full-vh: calc(100vh / var(--system-zoom));
 }
 
@@ -545,85 +545,91 @@
 
 /* ─── Tables ───────────────────────────────────────────────────────────────── */
 
-.table-container {
-  overflow-x: auto;
-  border-radius: 1.5rem;
-  background: var(--color-page-bg);
-  box-shadow: var(--shadow-neu-drop), var(--shadow-neu-inner-sm);
-  border: 8px solid var(--color-page-bg);
-  padding: 1.5rem;
-  text-align: left;
+@layer components {
+  .table-container {
+    overflow-x: auto;
+    border-radius: 1.5rem;
+    background: var(--color-page-bg);
+    box-shadow: var(--shadow-neu-drop), var(--shadow-neu-inner-sm);
+    border: 8px solid var(--color-page-bg);
+    padding: 1.5rem;
+    text-align: left;
+  }
 }
 
-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.875rem;
-}
+@layer base {
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
 
-thead {
-  background: transparent;
-}
+  thead {
+    background: transparent;
+  }
 
-thead th {
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: #000000;
-  font-family: Arial, Helvetica, sans-serif;
-}
+  thead th {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #000000;
+    font-family: Arial, Helvetica, sans-serif;
+  }
 
-tbody tr {
-  transition: all 0.2s ease-in-out;
-}
+  tbody tr {
+    transition: all 0.2s ease-in-out;
+  }
 
-tbody tr:hover {
-  background: rgba(255, 255, 255, 0.4);
-}
+  tbody tr:hover {
+    background: rgba(255, 255, 255, 0.4);
+  }
 
-tbody td {
-  color: #000000;
-  vertical-align: middle;
-  font-family: Arial, Helvetica, sans-serif;
+  tbody td {
+    color: #000000;
+    vertical-align: middle;
+    font-family: Arial, Helvetica, sans-serif;
+  }
 }
 
 /* ─── Data Tables ──────────────────────────────────────────────────────────── */
 
-.data-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.875rem;
-  table-layout: fixed;
-}
+@layer components {
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+    table-layout: fixed;
+  }
 
-.data-table thead {
-  background: transparent;
-}
+  .data-table thead {
+    background: transparent;
+  }
 
-.data-table thead th {
-  padding: 1rem 0.5rem;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  color: #64748b;
-  font-family: Arial, Helvetica, sans-serif;
-  border-bottom: 2px solid rgba(203, 213, 225, 0.4);
-  text-align: left;
-}
+  .data-table thead th {
+    padding: 1rem 0.5rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: #64748b;
+    font-family: Arial, Helvetica, sans-serif;
+    border-bottom: 2px solid rgba(203, 213, 225, 0.4);
+    text-align: left;
+  }
 
-.data-table tbody tr {
-  transition: all 0.2s ease-in-out;
-}
+  .data-table tbody tr {
+    transition: all 0.2s ease-in-out;
+  }
 
-.data-table tbody tr:hover {
-  background: rgba(255, 255, 255, 0.4);
-}
+  .data-table tbody tr:hover {
+    background: rgba(255, 255, 255, 0.4);
+  }
 
-.data-table tbody td {
-  color: #334155;
-  vertical-align: middle;
-  padding: 1rem 0.5rem;
-  border-bottom: 1px solid rgba(203, 213, 225, 0.4);
-  text-align: left;
-  font-weight: 500;
+  .data-table tbody td {
+    color: #334155;
+    vertical-align: middle;
+    padding: 1rem 0.5rem;
+    border-bottom: 1px solid rgba(203, 213, 225, 0.4);
+    text-align: left;
+    font-weight: 500;
+  }
 }
 
 .sign-text {

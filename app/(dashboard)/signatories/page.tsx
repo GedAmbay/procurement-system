@@ -584,18 +584,18 @@ export default function SignatoriesPage() {
           formStatus === "OB"
             ? "OFFICIAL_BUSINESS"
             : formStatus === "ON_TRAVEL"
-            ? "ON_TRAVEL"
-            : formStatus === "ABSENT"
-            ? "ABSENT"
-            : "VACATION",
+              ? "ON_TRAVEL"
+              : formStatus === "ABSENT"
+                ? "ABSENT"
+                : "VACATION",
         reason:
           formStatus === "OB"
             ? "Official Business"
             : formStatus === "ON_TRAVEL"
-            ? "On Travel"
-            : formStatus === "ABSENT"
-            ? "Absent"
-            : "On Leave",
+              ? "On Travel"
+              : formStatus === "ABSENT"
+                ? "Absent"
+                : "On Leave",
         approvedBy: formSignsInBehalf.trim() || null,
       };
 
@@ -1228,9 +1228,6 @@ export default function SignatoriesPage() {
                   <h4 className="font-bold text-slate-900 text-sm">
                     Scheduled BAC Activities ({calendarEvents.length})
                   </h4>
-                  <span className="text-[11px] text-slate-400">
-                    Synced from Dashboard Calendar (Pre-Proc, Pre-Bid, Bid Opening, Award)
-                  </span>
                 </div>
 
                 {calendarEvents.length === 0 ? (

@@ -4,15 +4,18 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import DataTable from "@/components/ui/data-table";
+import ModifiedDateCell from "@/components/ui/modified-date-cell";
 import StatusBadge from "@/components/ui/status-badge";
 import { formatCurrency } from "@/lib/utils";
-import { Send, Clock, CheckCircle2, ClipboardList, XCircle, User } from "lucide-react";
+import { Send, Clock, CheckCircle2, ClipboardList, XCircle, FolderOpen } from "lucide-react";
 
 interface abstract {
   id: string;
   abstractNumber: string;
   rfq: {
+    prId?: string;
     pr: {
+      id?: string;
       prNumber: string;
       purpose: string;
       totalAmount: number;
@@ -110,32 +113,17 @@ export default function abstractPage() {
       width: "140px",
     },
     {
-      key: "lastModifiedBy",
-      label: "Modified By",
-      align: "left",
-      render: (row: abstract) => (
-        <div className="inline-flex items-center gap-1.5 text-xs text-slate-600 font-medium">
-          <User size={13} className="text-slate-400 shrink-0" />
-          <span>{row.lastModifiedBy || "—"}</span>
-        </div>
-      ),
-      width: "160px",
-    },
-    {
       key: "updatedAt",
       label: "Date Modified",
       align: "left",
       sortable: true,
       render: (row: abstract) => (
-        <span className="text-slate-600 text-xs whitespace-nowrap">
-          {new Date(row.updatedAt || row.createdAt).toLocaleDateString("en-US", {
-            month: "short",
-            day: "numeric",
-            year: "numeric",
-          })}
-        </span>
+        <ModifiedDateCell
+          date={row.updatedAt || row.createdAt}
+          modifiedBy={row.lastModifiedBy}
+        />
       ),
-      width: "130px",
+      width: "155px",
     }
   ];
 
@@ -169,6 +157,18 @@ export default function abstractPage() {
         onRowDoubleClick={handleEdit}
         onDuplicate={handleDuplicate}
         onDelete={handleDelete}
+        customActions={[
+          {
+            label: "Open Folder",
+            icon: <FolderOpen size={16} />,
+            onClick: (row) => {
+              const prId = row.rfq?.prId || row.rfq?.pr?.id;
+              if (prId) {
+                router.push(`/procurement-folders/${prId}`);
+              }
+            },
+          },
+        ]}
         emptyIcon={<ClipboardList size={40} style={{ opacity: 0.3 }} />}
         emptyText="No Abstracts of Canvass generated yet."
         filterKey="status"
