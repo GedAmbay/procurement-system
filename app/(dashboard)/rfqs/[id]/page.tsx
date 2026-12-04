@@ -1,7 +1,6 @@
 "use client";
 
 import LoaderWave from "@/components/ui/loader-wave";
-import CustomSelect from "@/components/ui/custom-select";
 import { useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 
 import { useState, useEffect, useMemo, useRef } from "react";
@@ -49,7 +48,6 @@ export default function RfqLivePreviewPage() {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [rfq, setRfq] = useState<any>(null);
-  const [signatories, setSignatories] = useState<any[]>([]);
   const [zoom, setZoom] = useState(1);
   const [isUnlocked, setIsUnlocked] = useState(false);
   const [unlockModalOpen, setUnlockModalOpen] = useState(false);
@@ -142,33 +140,19 @@ export default function RfqLivePreviewPage() {
   const { register, handleSubmit, reset, watch, setValue } = useForm({
     defaultValues: {
       rfqNumber: "",
-      signatoryId: "",
+      bacChairmanName: "",
       deadline: "",
     },
   });
 
   const watchRfqNumber = watch("rfqNumber");
-  const watchSignatoryId = watch("signatoryId");
+  const watchBacChairmanName = watch("bacChairmanName");
   const watchDeadline = watch("deadline");
-
-  const selectedSignatory =
-    signatories.find((s) => s.id === watchSignatoryId) ||
-    rfq?.signatory ||
-    signatories.find((s) => s.name?.toUpperCase().includes("JEFFY"));
 
   useEffect(() => {
     async function loadData() {
       try {
-        const [rfqRes, sigRes] = await Promise.all([
-          fetch(`/api/rfqs/${params.id}`),
-          fetch("/api/signatories"),
-        ]);
-
-        let loadedSignatories: any[] = [];
-        if (sigRes.ok) {
-          loadedSignatories = await sigRes.json();
-          setSignatories(loadedSignatories);
-        }
+        const rfqRes = await fetch(`/api/rfqs/${params.id}`);
 
         if (rfqRes.ok) {
           const data = await rfqRes.json();
@@ -184,14 +168,9 @@ export default function RfqLivePreviewPage() {
             setLastSavedBy(data.lastSavedBy);
           }
 
-          const defaultSig = loadedSignatories.find((s) =>
-            s.name?.toUpperCase().includes("JEFFY")
-          );
-          const activeSigId = data.signatoryId || (defaultSig ? defaultSig.id : "");
-
           reset({
             rfqNumber: data.rfqNumber || "",
-            signatoryId: activeSigId,
+            bacChairmanName: data.bacChairmanName || data.signatory?.name || "JEFFY S. CANGAYDA",
             deadline: data.deadline ? data.deadline.substring(0, 10) : "",
           });
         }
@@ -514,7 +493,7 @@ export default function RfqLivePreviewPage() {
     try {
       const payload: any = {
         rfqNumber: data.rfqNumber?.trim() || null,
-        signatoryId: data.signatoryId || null,
+        bacChairmanName: data.bacChairmanName?.trim() || null,
         deadline: data.deadline || null,
       };
 
@@ -561,17 +540,18 @@ export default function RfqLivePreviewPage() {
   };
 
   const updateStatus = async (status: string) => {
-    const currentSigId = watchSignatoryId || rfq?.signatoryId;
-    if ((status === "ISSUED" || status === "COMPLETED") && !currentSigId) {
-      toast.error("Please select a signatory before issuing");
+    const currentBacChairman =
+      watchBacChairmanName?.trim() || rfq?.bacChairmanName?.trim() || rfq?.signatory?.name;
+    if ((status === "ISSUED" || status === "COMPLETED") && !currentBacChairman) {
+      toast.error("Please enter the BAC Chairman name on the document before issuing");
       return;
     }
 
     setSubmitting(true);
     try {
       const payload: any = { status };
-      if (currentSigId) {
-        payload.signatoryId = currentSigId;
+      if (currentBacChairman) {
+        payload.bacChairmanName = currentBacChairman;
       }
       if (watchRfqNumber !== undefined) {
         payload.rfqNumber = watchRfqNumber?.trim() || null;
@@ -1013,8 +993,20 @@ export default function RfqLivePreviewPage() {
 
                     <div className="flex justify-end mb-6 text-center">
                       <div className="w-[550px]">
-                        <div className="font-bold px-4 text-[16px] uppercase">
-                          {selectedSignatory?.name || "JEFFY S. CANGAYDA"}
+                        <div className="font-bold text-[17px] uppercase leading-tight">
+                          <EditablePreviewInput
+                            value={watchBacChairmanName || ""}
+                            onChange={(val) =>
+                              setValue("bacChairmanName", val, {
+                                shouldValidate: true,
+                                shouldDirty: true,
+                              })
+                            }
+                            disabled={isReadOnly}
+                            align="center"
+                            underline={false}
+                            className="w-full px-4 uppercase text-center"
+                          />
                         </div>
                         <div className="text-[13px]">BAC Chairman</div>
                       </div>
@@ -1206,7 +1198,7 @@ export default function RfqLivePreviewPage() {
                       className="text-xs font-semibold text-slate-700 cursor-pointer select-none"
                       onClick={() => setShowRfqNo(!showRfqNo)}
                     >
-                      Show RFQ Number on document
+                      Show RFQ Number
                     </label>
                     <button
                       type="button"
@@ -1241,28 +1233,10 @@ export default function RfqLivePreviewPage() {
                   </div>
                 </div>
 
-                {/* Card 2: SIGNATORY & DEADLINE */}
+                {/* Card 2: DEADLINE */}
                 <div className="p-3.5 bg-white border border-slate-200 rounded-xl space-y-3">
                   <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                    SIGNATORY & DEADLINE
-                  </div>
-                  <div>
-                    <label className="form-label text-xs font-semibold text-slate-700">
-                      Signatory (BAC Chairman)
-                    </label>
-                    <CustomSelect
-                      value={watchSignatoryId || ""}
-                      onChange={(val) =>
-                        setValue("signatoryId", val, { shouldValidate: true, shouldDirty: true })
-                      }
-                      options={signatories.map((s) => ({
-                        value: s.id,
-                        label: s.name,
-                        sublabel: s.position,
-                      }))}
-                      placeholder="Select Signatory..."
-                      disabled={isReadOnly}
-                    />
+                    DEADLINE
                   </div>
 
                   <div>
@@ -1498,8 +1472,8 @@ export default function RfqLivePreviewPage() {
                           type="button"
                           onClick={() => !isReadOnly && updateItemAt(activeMain.rawIndex, { unit: u })}
                           className={`px-2.5 py-0.5 rounded-full text-xs font-semibold border transition-colors ${isSelected
-                              ? "bg-blue-600 text-white border-blue-600 shadow-2xs"
-                              : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+                            ? "bg-blue-600 text-white border-blue-600 shadow-2xs"
+                            : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
                             }`}
                         >
                           {u}

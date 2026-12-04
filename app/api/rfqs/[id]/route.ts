@@ -167,6 +167,9 @@ export async function PATCH(
     if (body.signatoryId !== undefined) {
       dataToUpdate.signatoryId = body.signatoryId ? body.signatoryId : null;
     }
+    if (body.bacChairmanName !== undefined) {
+      dataToUpdate.bacChairmanName = body.bacChairmanName ? String(body.bacChairmanName).trim() : null;
+    }
     if (body.deadline !== undefined) {
       dataToUpdate.deadline = body.deadline ? new Date(body.deadline) : null;
     }

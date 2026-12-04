@@ -542,10 +542,10 @@ export default function AbstractLivePreviewPage() {
   const fmtDate = (iso: string) =>
     iso
       ? new Date(iso).toLocaleDateString("en-PH", {
-          month: "long",
-          day: "numeric",
-          year: "numeric",
-        })
+        month: "long",
+        day: "numeric",
+        year: "numeric",
+      })
       : "___________________";
 
   const selectedSigs = selectedSigIds
@@ -625,17 +625,16 @@ export default function AbstractLivePreviewPage() {
               {data.abstractNumber?.trim()
                 ? data.abstractNumber.trim()
                 : data.bacResNo?.trim()
-                ? `Res. ${data.bacResNo.trim()}`
-                : "Abstract of Canvass"}
+                  ? `Res. ${data.bacResNo.trim()}`
+                  : "Abstract of Canvass"}
             </h2>
             {isReadOnly ? (
               <div className="flex items-center gap-2">
                 <span
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider ${
-                    data.status === "COMPLETED" || data.status === "SIGNED"
-                      ? "bg-emerald-100 text-emerald-800"
-                      : "bg-blue-100 text-blue-800"
-                  }`}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider ${data.status === "COMPLETED" || data.status === "SIGNED"
+                    ? "bg-emerald-100 text-emerald-800"
+                    : "bg-blue-100 text-blue-800"
+                    }`}
                 >
                   {data.status === "COMPLETED" || data.status === "SIGNED" ? (
                     <CheckCircle2 size={12} className="text-emerald-700" />
@@ -985,13 +984,13 @@ export default function AbstractLivePreviewPage() {
                           fontSize: "13px",
                           lineHeight: "1.5",
                           textAlign: "justify",
+                          textIndent: "30px"
                         }}
                       >
-                        WE HEREBY CERTIFY that the above are true and correct results of bids
-                        received in the return envelope sealed with our BAC sealing tape on or
-                        before{" "}
-                        <span style={{ fontWeight: "700" }}>{fmtDate(dateReceived)}</span> and
-                        subsequently opened by the Committee on Bids and Awards on{" "}
+                        We, the undersigned the BAC Chairman, Members and Requisitioning Officer, do hereby certify that the
+                        foregoing is the true and correct ABSTRACT OF CANVASS of the Request for Quotation received on{" "}
+                        <span style={{ fontWeight: "700" }}>{fmtDate(dateReceived)}</span> by BAC Secretariat and was opened by
+                        Bids and Awards Committee of Pandan, Antique on{" "}
                         <span style={{ fontWeight: "700" }}>{fmtDate(dateAwarded)}</span>, at
                         which time, date and place where{" "}
                         <span style={{ fontWeight: "700", textDecoration: "underline" }}>
@@ -1017,7 +1016,7 @@ export default function AbstractLivePreviewPage() {
                               display: "flex",
                               justifyContent: "space-between",
                               alignItems: "flex-start",
-                              marginTop: "10px",
+                              marginTop: "60px",
                               padding: "0 24px",
                               gap: "8px",
                             }}
@@ -1257,8 +1256,8 @@ export default function AbstractLivePreviewPage() {
               {isReadOnly
                 ? "Read-only while the document is finalized."
                 : !data.bacResNo
-                ? "Edit the details for the Abstract."
-                : "Update the details and signatories for the Abstract."}
+                  ? "Edit the details for the Abstract."
+                  : "Update the details and signatories for the Abstract."}
             </p>
           </div>
 
@@ -1469,11 +1468,10 @@ export default function AbstractLivePreviewPage() {
                         return (
                           <div
                             key={sig.id}
-                            className={`p-2.5 rounded-xl border transition-colors ${
-                              isSelected
-                                ? "bg-slate-50/80 border-slate-200"
-                                : "bg-white border-dashed border-slate-200 opacity-60"
-                            }`}
+                            className={`p-2.5 rounded-xl border transition-colors ${isSelected
+                              ? "bg-slate-50/80 border-slate-200"
+                              : "bg-white border-dashed border-slate-200 opacity-60"
+                              }`}
                           >
                             <div className="flex items-center gap-2">
                               {showAllSigs && (

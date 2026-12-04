@@ -650,58 +650,62 @@ export default function AcceptanceEditor() {
                     }}
                   >
                     <div className="border-2 border-black flex flex-col">
-                      <div className="text-right italic mb-2 mr-1">Appendix 50</div>
-                      <div className="text-center font-bold my-4">
-                        <div className="text-xl tracking-wide">ACCEPTANCE & INSPECTION REPORT</div>
+                      <div className="text-right italic text-[12px] pt-1 pr-2">Appendix 50</div>
+                      <div className="text-center font-bold mt-2 mb-3">
+                        <div className="text-[18px] tracking-[0.06em]">
+                          ACCEPTANCE &amp; INSPECTION REPORT
+                        </div>
                       </div>
 
-                      <div className="border-black flex items-center py-1 font-bold">
-                        <div className="w-3/5 flex items-center px-2">
-                          <span className="mr-1">LGU:</span>
-                          <span className="border-b border-black w-44 text-center uppercase">PANDAN</span>
+                      <div className="flex items-baseline py-1 text-[13.5px]">
+                        <div className="w-[60%] flex items-baseline px-1.5">
+                          <span className="mr-1.5">LGU:</span>
+                          <span className="border-b border-black w-36 text-center font-bold uppercase tracking-wide">
+                            PANDAN
+                          </span>
                         </div>
-                        <div className="w-2/5 flex items-center px-2">
+                        <div className="w-[40%] flex items-baseline px-1.5">
                           <span className="mr-2">Fund:</span>
-                          <span>General Fund</span>
+                          <span className="font-bold">General Fund</span>
                         </div>
                       </div>
 
-                      <div className="border-t-2 border-black flex">
-                        <div className="w-3/5 border-r-2 border-black p-2 flex flex-col gap-1 justify-center">
-                          <div className="flex font-bold">
-                            <span className="w-44">Supplier :</span>{" "}
-                            <span className="flex-1 border-b border-black">
+                      <div className="border-t-2 border-black flex text-[13.5px]">
+                        <div className="w-[65%] border-r-2 border-black px-2 pt-3 pb-1.5 flex flex-col gap-1 justify-end">
+                          <div className="flex items-baseline font-bold">
+                            <span className="whitespace-nowrap mr-2">Supplier :</span>
+                            <span className="flex-1 border-b border-black min-h-[18px] mr-6">
                               {acceptance.po?.supplier?.name}
                             </span>
                           </div>
-                          <div className="flex font-bold">
-                            <span className="w-44">
+                          <div className="flex items-baseline font-bold">
+                            <span className="whitespace-nowrap mr-2">
                               {acceptance.po?.orderType === "JOB" ||
                               acceptance.po?.pr?.requestType === "JOB" ||
                               acceptance.po?.abstract?.rfq?.pr?.requestType === "JOB"
                                 ? "JO No. /Date:"
                                 : "PO No. /Date:"}
-                            </span>{" "}
-                            <span className="flex-1 border-b border-black">
+                            </span>
+                            <span className="flex-1 border-b border-black min-h-[18px] mr-6">
                               {showPoNo ? acceptance.po?.poNumber || "" : ""}
                               {showPoNo && acceptance.po?.createdAt
                                 ? ` / ${new Date(acceptance.po.createdAt).toLocaleDateString()}`
                                 : ""}
                             </span>
                           </div>
-                          <div className="flex font-bold">
-                            <span className="w-44">Req. Office/Department:</span>{" "}
-                            <span className="flex-1 border-b border-black ">
+                          <div className="flex items-baseline font-bold">
+                            <span className="whitespace-nowrap mr-2">Req. Office/Department:</span>
+                            <span className="flex-1 border-b border-black min-h-[18px] mr-6">
                               {acceptance.po?.abstract?.rfq?.pr?.office?.name ||
                                 acceptance.po?.pr?.office?.name ||
                                 ""}
                             </span>
                           </div>
                         </div>
-                        <div className="w-2/5 p-2 flex flex-col gap-1 justify-center">
-                          <div className="flex font-bold">
-                            <span className="w-28">AIR No. :</span>{" "}
-                            <span className="flex-1 border-b border-black">
+                        <div className="w-[35%] px-2 pt-1.5 pb-1 flex flex-col gap-0.5 justify-center">
+                          <div className="flex items-baseline font-bold">
+                            <span className="whitespace-nowrap mr-2">AIR No. :</span>
+                            <span className="flex-1 border-b border-black min-h-[18px] mr-1">
                               {showAirNo
                                 ? watchAll.airNumber ||
                                   acceptance.airNumber ||
@@ -710,19 +714,19 @@ export default function AcceptanceEditor() {
                                 : ""}
                             </span>
                           </div>
-                          <div className="flex font-bold">
-                            <span className="w-28">Date :</span>{" "}
-                            <span className="flex-1 border-b border-black"></span>
+                          <div className="flex items-baseline font-bold">
+                            <span className="whitespace-nowrap mr-2">Date :</span>
+                            <span className="flex-1 border-b border-black min-h-[18px] mr-1"></span>
                           </div>
-                          <div className="flex font-bold">
-                            <span className="w-28">Invoice No. :</span>{" "}
-                            <span className="flex-1 border-b border-black">
+                          <div className="flex items-baseline font-bold">
+                            <span className="whitespace-nowrap mr-2">Invoice No. :</span>
+                            <span className="flex-1 border-b border-black min-h-[18px] mr-1">
                               {watchAll.invoiceNumber}
                             </span>
                           </div>
-                          <div className="flex font-bold">
-                            <span className="w-28">Date :</span>{" "}
-                            <span className="flex-1 border-b border-black">
+                          <div className="flex items-baseline font-bold">
+                            <span className="whitespace-nowrap mr-2">Date :</span>
+                            <span className="flex-1 border-b border-black min-h-[18px] mr-1">
                               {watchAll.invoiceDate
                                 ? new Date(watchAll.invoiceDate).toLocaleDateString()
                                 : ""}
@@ -751,36 +755,36 @@ export default function AcceptanceEditor() {
                         />
                       </div>
 
-                      <div className="flex border-t-2 border-black">
+                      <div className="flex text-[13.5px]">
                         <div
-                          className="w-[45%] border-r-2 border-black flex flex-col h-full"
-                          style={{ minHeight: "260px" }}
+                          className="w-[45%] border-r-2 border-black flex flex-col"
+                          style={{ minHeight: "250px" }}
                         >
-                          <div className="text-center font-bold py-2 border-b-2 border-black">
+                          <div className="text-center font-bold py-1 border-b-2 border-black text-[14px]">
                             ACCEPTANCE
                           </div>
-                          <div className="flex flex-col flex-1 p-4">
-                            <div className="h-[70px]">
-                              <div className="flex mb-3">
-                                <span className="font-bold w-28 whitespace-nowrap mr-2">
+                          <div className="flex flex-col flex-1 px-2 pt-1 pb-3">
+                            <div className="min-h-[68px]">
+                              <div className="flex items-baseline mb-2">
+                                <span className="font-bold whitespace-nowrap mr-2">
                                   Date Received:
                                 </span>
-                                <span className="w-48 border-b border-black text-center">
+                                <span className="flex-1 border-b border-black text-center min-h-[18px] mr-6">
                                   {watchAll.dateReceived
                                     ? new Date(watchAll.dateReceived).toLocaleDateString()
                                     : ""}
                                 </span>
                               </div>
 
-                              <div className="pl-6">
-                                <div className="flex items-center gap-2 mb-1">
-                                  <div className="w-4 h-4 border border-black flex items-center justify-center font-bold text-xs">
+                              <div className="pl-8 space-y-1">
+                                <div className="flex items-center gap-3">
+                                  <div className="w-4 h-3.5 border border-black flex items-center justify-center font-bold text-[11px] leading-none">
                                     {isComplete ? "/" : ""}
                                   </div>
                                   <span>Complete</span>
                                 </div>
-                                <div className="flex items-center gap-2">
-                                  <div className="w-4 h-4 border border-black flex items-center justify-center font-bold text-xs">
+                                <div className="flex items-center gap-3">
+                                  <div className="w-4 h-3.5 border border-black flex items-center justify-center font-bold text-[11px] leading-none">
                                     {!isComplete ? "/" : ""}
                                   </div>
                                   <span>Partial (pls. Specify)</span>
@@ -788,22 +792,30 @@ export default function AcceptanceEditor() {
                               </div>
                             </div>
 
-                            <div className="flex-1 flex mt-6">
-                              <div className="w-1/2 flex items-center">
-                                <span className="text-sm">Received By:</span>
-                              </div>
-                              <div className="w-1/2 flex flex-col justify-between text-center">
-                                <div className="flex flex-col items-center">
-                                  <div className="font-bold underline uppercase whitespace-nowrap">
+                            <div className="flex-1 flex flex-col justify-between mt-7">
+                              <div className="flex items-start">
+                                <div className="w-[26%]" />
+                                <div className="flex-1 text-center">
+                                  <div className="font-bold underline uppercase whitespace-nowrap text-[12.5px] leading-tight">
                                     HON. TOMAS U. ESTOPEREZ JR.
                                   </div>
-                                  <div className="text-[10px] mt-1">Requisitioning Officer</div>
+                                  <div className="text-[11.5px] leading-tight mt-0.5">
+                                    Requisitioning Officer
+                                  </div>
                                 </div>
-                                <div className="flex flex-col items-center">
-                                  <div className="font-bold underline uppercase whitespace-nowrap">
+                              </div>
+
+                              <div className="text-[13px] pl-1 my-1">Received By:</div>
+
+                              <div className="flex items-start">
+                                <div className="w-[26%]" />
+                                <div className="flex-1 text-center">
+                                  <div className="font-bold underline uppercase whitespace-nowrap text-[12.5px] leading-tight">
                                     FLORIME Y. OLANDRES
                                   </div>
-                                  <div className="text-[10px] mt-1">Requisitioning Officer</div>
+                                  <div className="text-[11.5px] leading-tight mt-0.5">
+                                    Requisitioning Officer
+                                  </div>
                                 </div>
                               </div>
                             </div>
@@ -811,30 +823,30 @@ export default function AcceptanceEditor() {
                         </div>
 
                         <div
-                          className="w-[55%] flex flex-col h-full"
-                          style={{ minHeight: "260px" }}
+                          className="w-[55%] flex flex-col"
+                          style={{ minHeight: "250px" }}
                         >
-                          <div className="text-center font-bold py-2 border-b-2 border-black">
+                          <div className="text-center font-bold py-1 border-b-2 border-black text-[14px]">
                             INSPECTION
                           </div>
-                          <div className="flex flex-col flex-1 p-4">
-                            <div className="h-[70px]">
-                              <div className="flex mb-3">
-                                <span className="font-bold w-28 whitespace-nowrap mr-2">
+                          <div className="flex flex-col flex-1 px-2 pt-1 pb-3">
+                            <div className="min-h-[68px]">
+                              <div className="flex items-baseline mb-2">
+                                <span className="font-bold whitespace-nowrap mr-2">
                                   Date Inspected:
                                 </span>
-                                <span className="w-48 border-b border-black text-center">
+                                <span className="flex-1 border-b border-black text-center min-h-[18px] mr-8">
                                   {watchAll.dateInspected
                                     ? new Date(watchAll.dateInspected).toLocaleDateString()
                                     : ""}
                                 </span>
                               </div>
 
-                              <div className="pl-6 flex gap-2">
-                                <div className="w-4 h-4 border border-black flex flex-shrink-0 items-center justify-center font-bold text-xs mt-1">
+                              <div className="pl-7 flex items-start gap-3">
+                                <div className="w-4 h-3.5 border border-black flex flex-shrink-0 items-center justify-center font-bold text-[11px] leading-none mt-0.5">
                                   /
                                 </div>
-                                <div className="leading-tight">
+                                <div className="leading-snug text-[13px]">
                                   Inspected, verified and found <span className="font-bold">OK</span>
                                   <br />
                                   as to quantity and specifications
@@ -842,42 +854,42 @@ export default function AcceptanceEditor() {
                               </div>
                             </div>
 
-                            <div className="flex-1 flex flex-col justify-between text-center mt-6">
-                              <div className="flex justify-between gap-2 items-start">
-                                <div className="flex-1">
-                                  <div className="font-bold underline uppercase whitespace-normal leading-tight">
+                            <div className="flex-1 flex flex-col justify-between text-center mt-7">
+                              <div className="grid grid-cols-2 gap-3 items-start">
+                                <div>
+                                  <div className="font-bold underline uppercase whitespace-nowrap text-[12.5px] leading-tight">
                                     EDSEL J. AMBUBUYOG
                                   </div>
-                                  <div className="text-[10px] leading-tight mt-1">
+                                  <div className="text-[11.5px] leading-tight mt-0.5">
                                     Chairman, Committee on
                                     <br />
                                     Inspection/Acting Mun. Treasurer
                                   </div>
                                 </div>
-                                <div className="flex-1">
-                                  <div className="font-bold underline uppercase whitespace-normal leading-tight">
-                                    HON. TOMAS U.
-                                    <br />
-                                    ESTOPEREZ JR.
+                                <div>
+                                  <div className="font-bold underline uppercase whitespace-nowrap text-[12.5px] leading-tight">
+                                    HON. TOMAS U. ESTOPEREZ JR.
                                   </div>
-                                  <div className="text-[10px] leading-tight mt-1">
+                                  <div className="text-[11.5px] leading-tight mt-0.5">
                                     Requisitioning Officer
                                   </div>
                                 </div>
                               </div>
 
-                              <div className="flex justify-between gap-2 items-start">
-                                <div className="flex-1">
-                                  <div className="font-bold underline uppercase whitespace-nowrap">
+                              <div className="grid grid-cols-2 gap-3 items-start mt-6">
+                                <div>
+                                  <div className="font-bold underline uppercase whitespace-nowrap text-[12.5px] leading-tight">
                                     CARLOS O. SUAN JR.
                                   </div>
-                                  <div className="text-[10px] leading-tight mt-1">Member/ PDO II</div>
+                                  <div className="text-[11.5px] leading-tight mt-0.5">
+                                    Member/ PDO II
+                                  </div>
                                 </div>
-                                <div className="flex-1">
-                                  <div className="font-bold underline uppercase whitespace-nowrap">
+                                <div>
+                                  <div className="font-bold underline uppercase whitespace-nowrap text-[12.5px] leading-tight">
                                     RUEL E. CASIDSID
                                   </div>
-                                  <div className="text-[10px] leading-tight mt-1">
+                                  <div className="text-[11.5px] leading-tight mt-0.5">
                                     Member/Draftsman III
                                   </div>
                                 </div>
@@ -888,9 +900,14 @@ export default function AcceptanceEditor() {
                       </div>
                     </div>
 
-                    <div className="mt-2 text-[10px] font-bold">
-                      <div>Cc: COA- 1 copy</div>
-                      <div className="ml-5">Voucher- 2 copies</div>
+                    <div className="mt-2 text-[11px] font-sans font-bold leading-snug flex gap-2">
+                      <span>Cc:</span>
+                      <div className="grid grid-cols-[auto_auto] gap-x-3">
+                        <span>COA-</span>
+                        <span>1 copy</span>
+                        <span>Voucher-</span>
+                        <span>2 copies</span>
+                      </div>
                     </div>
                   </div>
                 </div>

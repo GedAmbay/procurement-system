@@ -194,8 +194,9 @@ model Rfq {
   fiscalYear    Int
   createdAt     DateTime             @default(now())
   updatedAt     DateTime             @updatedAt
-  signatoryId   String?
-  createdById   String?
+  signatoryId     String?
+  bacChairmanName String?
+  createdById     String?
   abstract      AbstractOfCanvass?
   quotations    Quotation[]
   lineItems     RfqLineItem[]

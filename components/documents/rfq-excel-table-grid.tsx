@@ -352,7 +352,7 @@ export function RfqExcelTableGrid({
       onKeyDown={handleContainerKeyDown}
       className="outline-none focus:outline-none select-none"
     >
-      <table className="w-full border-collapse border-[3px] border-black mb-1 table-fixed text-[11px]">
+      <table className="w-full border-collapse border-[3px] border-black mb-1 table-fixed text-[13px]">
         <thead className="[&_th]:!font-sans print:!table-row-group" style={{ fontFamily: "Arial, Helvetica, sans-serif" }}>
           <tr>
             <th className="border-x border-b-[3px] border-black py-0 px-1 w-[6%] text-center align-middle font-bold">
@@ -452,7 +452,7 @@ export function RfqExcelTableGrid({
                       }}
                       onKeyDown={handleInputKeyDown}
                       onBlur={handleInputBlur}
-                      className="w-full resize-none overflow-hidden bg-white border-0 outline-none p-0 m-0 leading-tight text-left block text-[11px]"
+                      className="w-full resize-none overflow-hidden bg-white border-0 outline-none p-0 m-0 leading-tight text-left block text-[13px]"
                       style={{ minHeight: "1.25rem", fontSize: "11px" }}
                     />
                   ) : (
@@ -577,7 +577,7 @@ export function RfqExcelTableGrid({
                             onChange={(e) => setEditValue(e.target.value)}
                             onKeyDown={handleInputKeyDown}
                             onBlur={handleInputBlur}
-                            className="w-full resize-none overflow-hidden bg-white border-0 outline-none p-0 m-0 leading-tight text-left block text-[11px]"
+                            className="w-full resize-none overflow-hidden bg-white border-0 outline-none p-0 m-0 leading-tight text-left block text-[13px]"
                             style={{ minHeight: "1.25rem", fontSize: "11px" }}
                           />
                         ) : (

@@ -344,19 +344,22 @@ export function AcceptanceExcelTableGrid({
       onKeyDown={handleContainerKeyDown}
       className="outline-none focus:outline-none select-none"
     >
-      <table className="w-full border-collapse border-y-2 border-black flex-1 table-fixed text-[14px]">
+      <table className="w-full border-collapse border-t-2 border-b-2 border-black flex-1 table-fixed text-[13.5px]">
         <thead>
-          <tr className="border-b-2 border-black h-8 text-[14px]">
-            <th className="border-r-2 border-black font-bold text-center" style={{ width: "12%" }}>
+          <tr className="border-b-2 border-black h-7 text-[13.5px]">
+            <th
+              className="border-r-2 border-black font-bold text-center whitespace-nowrap px-1"
+              style={{ width: "17%" }}
+            >
               Stock/ Property No.
             </th>
             <th className="border-r-2 border-black font-bold text-center" style={{ width: "48%" }}>
               Description
             </th>
-            <th className="border-r-2 border-black font-bold text-center" style={{ width: "20%" }}>
+            <th className="border-r-2 border-black font-bold text-center" style={{ width: "17.5%" }}>
               Unit
             </th>
-            <th className="font-bold text-center" style={{ width: "20%" }}>
+            <th className="font-bold text-center" style={{ width: "17.5%" }}>
               Quantity
             </th>
           </tr>
@@ -387,7 +390,7 @@ export function AcceptanceExcelTableGrid({
             return (
               <tr
                 key={idx}
-                className={`group/row transition-colors h-6 ${
+                className={`group/row transition-colors h-[21px] ${
                   isZeroDelivered ? "print:hidden" : ""
                 } ${!isReadOnly && isRowSelected && selectedCell === null ? "bg-blue-50/70" : ""}`}
               >
@@ -505,7 +508,7 @@ export function AcceptanceExcelTableGrid({
                 <td
                   onClick={() => handleCellClick(idx, 3)}
                   onDoubleClick={() => handleCellDoubleClick(idx, 3)}
-                  className={`border-b text-center font-bold align-top leading-normal relative ${
+                  className={`border-b border-black text-center align-top leading-normal relative ${
                     !isReadOnly ? "cursor-cell" : ""
                   } ${
                     selectedCell?.row === idx && selectedCell?.col === 3
@@ -548,7 +551,7 @@ export function AcceptanceExcelTableGrid({
               targetRows - (safeItems.filter((i) => i.quantityDelivered > 0 || !i.poQuantity).length || 0)
             ),
           }).map((_, i) => (
-            <tr key={`empty-${i}`} className="h-6">
+            <tr key={`empty-${i}`} className="h-[21px]">
               <td
                 className="border-r-2 border-black border-b text-center"
                 style={{ borderBottomStyle: "dashed" }}
@@ -561,18 +564,18 @@ export function AcceptanceExcelTableGrid({
                 className="border-r-2 border-black border-b text-center"
                 style={{ borderBottomStyle: "dashed" }}
               ></td>
-              <td className="border-b text-center" style={{ borderBottomStyle: "dashed" }}></td>
+              <td className="border-b border-black text-center" style={{ borderBottomStyle: "dashed" }}></td>
             </tr>
           ))}
         </tbody>
         <tfoot>
-          <tr className="border-b-2 border-black font-bold h-8">
+          <tr className="border-t border-b-2 border-black font-bold h-7">
             <td className="border-r-2 border-black"></td>
-            <td className="border-r-2 border-black px-2">
-              <div className="flex items-center">
-                <span className="ml-16">TOTAL</span>
+            <td className="border-r-2 border-black px-1.5">
+              <div className="flex items-center w-full">
+                <span>TOTAL</span>
                 <span className="flex-1 text-center">P</span>
-                <span className="mr-2">{formatCurrency(totalAmount).replace("₱", "")}</span>
+                <span className="text-right">{formatCurrency(totalAmount).replace("₱", "")}</span>
               </div>
             </td>
             <td className="border-r-2 border-black"></td>
