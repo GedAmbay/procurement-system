@@ -12,8 +12,7 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  Eye,
-  Pencil,
+  ExternalLink,
   Send,
   Copy,
   Trash2,
@@ -762,42 +761,51 @@ export default function RFQPage() {
       {selectedIds.length > 0 && (
         <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-white/95 backdrop-blur-sm rounded-2xl shadow-xl border border-slate-200/90 px-4 py-2.5 flex items-center gap-2.5 animate-in fade-in slide-in-from-bottom-4 duration-200">
           {/* Selected count pill */}
-          <div className="flex items-center gap-2 pr-2.5 border-r border-slate-200">
-            <div className="w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center text-[10px] font-bold">
+          <div className="flex items-center gap-2 pr-3 border-r border-slate-200">
+            <div className="w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center text-[11px] font-bold">
               ✓
             </div>
-            <span className="text-xs font-bold text-slate-800 whitespace-nowrap">
+            <span className="text-[13px] font-bold text-slate-800 whitespace-nowrap">
               {selectedIds.length} selected
             </span>
           </div>
 
-          {/* View Button */}
-          <button
-            type="button"
-            onClick={() => router.push(`/rfqs/${selectedIds[0]}?mode=view`)}
-            className="h-9 px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-colors whitespace-nowrap"
-          >
-            <Eye size={14} className="text-slate-500" />
-            <span>View</span>
-          </button>
-
-          {/* Edit Button */}
+          {/* Open Button */}
           <button
             type="button"
             onClick={() => router.push(`/rfqs/${selectedIds[0]}`)}
-            className="h-9 px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-colors whitespace-nowrap"
+            className="h-9 px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[13px] font-semibold flex items-center gap-1.5 shadow-sm transition-colors whitespace-nowrap"
           >
-            <Pencil size={14} className="text-slate-500" />
-            <span>Edit</span>
+            <ExternalLink size={15} className="text-slate-500" />
+            <span>Open</span>
+          </button>
+
+          {/* Open Folder Button (Promoted outside More Actions) */}
+          <button
+            type="button"
+            onClick={() => {
+              const selectedRfq = rfqs.find((r) => r.id === selectedIds[0]);
+              const prId = selectedRfq?.prId || selectedRfq?.pr?.id;
+              if (prId) {
+                router.push(`/procurement-folders/${prId}`);
+              } else {
+                toast.error("No linked Purchase Request folder found");
+              }
+              setSelectedIds([]);
+            }}
+            className="h-9 px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[13px] font-semibold flex items-center gap-1.5 shadow-sm transition-colors whitespace-nowrap"
+          >
+            <FolderOpen size={15} className="text-slate-500" />
+            <span>Open Folder</span>
           </button>
 
           {/* Issue RFQ Button */}
           <button
             type="button"
             onClick={handleBulkIssue}
-            className="h-9 px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-colors whitespace-nowrap"
+            className="h-9 px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[13px] font-semibold flex items-center gap-1.5 shadow-sm transition-colors whitespace-nowrap"
           >
-            <Send size={14} className="text-blue-600" />
+            <Send size={15} className="text-blue-600" />
             <span>Issue RFQ</span>
           </button>
 
@@ -806,50 +814,32 @@ export default function RFQPage() {
             <button
               type="button"
               onClick={() => setShowMoreActions((prev) => !prev)}
-              className="h-9 px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-colors whitespace-nowrap"
+              className="h-9 px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[13px] font-semibold flex items-center gap-1.5 shadow-sm transition-colors whitespace-nowrap"
             >
               <span>More Actions</span>
-              <ChevronDown size={14} className="text-slate-400" />
+              <ChevronDown size={15} className="text-slate-400" />
             </button>
 
             {showMoreActions && (
-              <div className="absolute bottom-full left-0 mb-2 z-50 w-40 bg-white rounded-xl shadow-xl border border-slate-200 p-1.5 animate-in fade-in zoom-in-95 duration-100">
+              <div className="absolute bottom-full left-0 mb-2 z-50 w-44 bg-white rounded-xl shadow-xl border border-slate-200 p-1.5 animate-in fade-in zoom-in-95 duration-100">
                 <button
                   type="button"
                   onClick={() => {
                     router.push(`/rfqs/new?duplicateFrom=${selectedIds[0]}`);
                     setShowMoreActions(false);
                   }}
-                  className="w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2"
+                  className="w-full text-left px-3 py-2 rounded-lg text-[13px] font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2"
                 >
-                  <Copy size={14} className="text-slate-400" />
+                  <Copy size={15} className="text-slate-400" />
                   <span>Duplicate</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const selectedRfq = rfqs.find((r) => r.id === selectedIds[0]);
-                    const prId = selectedRfq?.prId || selectedRfq?.pr?.id;
-                    if (prId) {
-                      router.push(`/procurement-folders/${prId}`);
-                    } else {
-                      toast.error("No linked Purchase Request folder found");
-                    }
-                    setSelectedIds([]);
-                    setShowMoreActions(false);
-                  }}
-                  className="w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2"
-                >
-                  <FolderOpen size={14} className="text-slate-400" />
-                  <span>Open Folder</span>
                 </button>
                 <div className="h-px bg-slate-100 my-1" />
                 <button
                   type="button"
                   onClick={handleBulkDelete}
-                  className="w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-red-600 hover:bg-red-50 flex items-center gap-2"
+                  className="w-full text-left px-3 py-2 rounded-lg text-[13px] font-medium text-red-600 hover:bg-red-50 flex items-center gap-2"
                 >
-                  <Trash2 size={14} />
+                  <Trash2 size={15} />
                   <span>Delete Selected</span>
                 </button>
               </div>
@@ -862,9 +852,9 @@ export default function RFQPage() {
           <button
             type="button"
             onClick={() => setSelectedIds([])}
-            className="h-9 px-3 rounded-xl text-xs font-semibold text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors flex items-center gap-1"
+            className="h-9 px-3 rounded-xl text-[13px] font-semibold text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors flex items-center gap-1.5"
           >
-            <X size={14} />
+            <X size={15} />
             <span>Cancel</span>
           </button>
         </div>

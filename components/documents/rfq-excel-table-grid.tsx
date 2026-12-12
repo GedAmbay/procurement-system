@@ -400,6 +400,7 @@ export function RfqExcelTableGrid({
               (!safeItems[idx + 1].quantity || Number(safeItems[idx + 1].quantity) === 0);
 
             const isRowSelected = selectedCell?.row === idx || activeItemIndex === idx;
+            const rowPadClass = idx === 0 ? "pt-2.5 pb-0" : "py-0";
 
             return (
               <tr
@@ -409,7 +410,7 @@ export function RfqExcelTableGrid({
                 }`}
               >
                 {/* Col 0 (Static): Item No */}
-                <td className="border-x border-black py-0 px-1 text-center align-top leading-normal relative">
+                <td className={`border-x border-black ${rowPadClass} px-1 text-center align-top leading-normal relative`}>
                   {!isReadOnly && onStartInsert && (
                     <div className="absolute top-1/2 left-[-26px] -translate-y-1/2 opacity-0 group-hover/row:opacity-100 transition-opacity no-print z-30 flex items-center">
                       <button
@@ -432,7 +433,7 @@ export function RfqExcelTableGrid({
                 <td
                   onClick={() => handleCellClick(idx, 0)}
                   onDoubleClick={() => handleCellDoubleClick(idx, 0)}
-                  className={`border-x border-black py-0 px-1.5 align-top leading-normal relative ${
+                  className={`border-x border-black ${rowPadClass} px-1.5 align-top leading-normal relative ${
                     !isReadOnly ? "cursor-cell" : ""
                   } ${isSpec ? "" : hasSpecs ? "font-bold" : ""} ${
                     selectedCell?.row === idx && selectedCell?.col === 0
@@ -471,7 +472,7 @@ export function RfqExcelTableGrid({
                 <td
                   onClick={() => handleCellClick(idx, 1)}
                   onDoubleClick={() => handleCellDoubleClick(idx, 1)}
-                  className={`border-x border-black py-0 px-1 text-center align-top leading-normal relative ${
+                  className={`border-x border-black ${rowPadClass} px-1 text-center align-top leading-normal relative ${
                     !isReadOnly ? "cursor-cell" : ""
                   } ${
                     selectedCell?.row === idx && selectedCell?.col === 1
@@ -505,7 +506,7 @@ export function RfqExcelTableGrid({
                 <td
                   onClick={() => handleCellClick(idx, 2)}
                   onDoubleClick={() => handleCellDoubleClick(idx, 2)}
-                  className={`border-x border-black py-0 px-1 text-center align-top leading-normal relative ${
+                  className={`border-x border-black ${rowPadClass} px-1 text-center align-top leading-normal relative ${
                     !isReadOnly ? "cursor-cell" : ""
                   } ${
                     selectedCell?.row === idx && selectedCell?.col === 2
@@ -536,12 +537,12 @@ export function RfqExcelTableGrid({
                 </td>
 
                 {/* Col 4 (Static): Unit Price for Bidders */}
-                <td className="border-x border-black py-0 px-2 text-center align-top leading-normal">
+                <td className={`border-x border-black ${rowPadClass} px-2 text-center align-top leading-normal`}>
                   {!isSpec && <span>P ___________</span>}
                 </td>
 
                 {/* Col 5 (Static): Total Cost for Bidders */}
-                <td className="border-x border-black py-0 px-2 text-center align-top leading-normal">
+                <td className={`border-x border-black ${rowPadClass} px-2 text-center align-top leading-normal`}>
                   {!isSpec && <span>P ___________</span>}
                 </td>
               </tr>

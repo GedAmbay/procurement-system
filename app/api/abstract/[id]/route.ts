@@ -96,7 +96,7 @@ export async function PATCH(
     const body = await req.json();
 
     // Handle Metadata + Status Update
-    const { status, docDate, bacResNo, dateReceived, dateAwarded, reqOfficerName, reqOfficerOffice, signatoriesData } = body;
+    const { status, docDate, bacResNo, dateReceived, dateAwarded, reqOfficerName, reqOfficerOffice, purpose, signatoriesData } = body;
 
     const dataToUpdate: any = {};
     if (status) dataToUpdate.status = status;
@@ -106,6 +106,7 @@ export async function PATCH(
     if (dateAwarded !== undefined) dataToUpdate.dateAwarded = dateAwarded ? new Date(dateAwarded) : null;
     if (reqOfficerName !== undefined) dataToUpdate.reqOfficerName = reqOfficerName;
     if (reqOfficerOffice !== undefined) dataToUpdate.reqOfficerOffice = reqOfficerOffice;
+    if (purpose !== undefined) dataToUpdate.purpose = purpose || null;
     if (signatoriesData !== undefined) dataToUpdate.signatoriesData = signatoriesData;
 
     const updatedabstract = await (prisma as any).abstractOfCanvass.update({

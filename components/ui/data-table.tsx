@@ -10,6 +10,7 @@ import {
   Loader2,
   RotateCw,
   Eye,
+  ExternalLink,
   Copy,
   X,
   Calendar,
@@ -44,6 +45,7 @@ export interface DataTableProps<T extends { id: string; isActive?: boolean }> {
   addLabel?: string;
   onView?: (row: T) => void;
   onEdit?: (row: T) => void;
+  editLabel?: string;
   onRowDoubleClick?: (row: T) => void;
   onDuplicate?: (row: T) => void;
   onDelete?: (row: T) => Promise<void>;
@@ -79,6 +81,7 @@ export default function DataTable<T extends { id: string; isActive?: boolean }>(
   addLabel,
   onView,
   onEdit,
+  editLabel = "Edit",
   onRowDoubleClick,
   onDuplicate,
   onDelete,
@@ -709,9 +712,8 @@ export default function DataTable<T extends { id: string; isActive?: boolean }>(
                       <th
                         key={col.key}
                         style={{ width: col.width, textAlign: (col.align || "left") as any }}
-                        className={`px-4 py-3.5 whitespace-nowrap ${isLast ? "pr-6" : ""} ${col.sortable ? "cursor-pointer hover:text-slate-900" : ""} ${
-                          col.align === "right" ? "text-right" : col.align === "center" ? "text-center" : "text-left"
-                        }`}
+                        className={`px-4 py-3.5 whitespace-nowrap ${isLast ? "pr-6" : ""} ${col.sortable ? "cursor-pointer hover:text-slate-900" : ""} ${col.align === "right" ? "text-right" : col.align === "center" ? "text-center" : "text-left"
+                          }`}
                         onClick={() => {
                           if (!col.sortable) return;
                           let nextDirection: "asc" | "desc" = "asc";
@@ -766,12 +768,11 @@ export default function DataTable<T extends { id: string; isActive?: boolean }>(
                         else if (onView) onView(row);
                       }}
                       className={`group/row transition-colors duration-150 ${row.isActive === false ? "opacity-60" : ""
-                        } ${hasRowActions ? "cursor-pointer select-none" : ""} ${
-                          isSelected
-                            ? "bg-blue-50/80 hover:bg-blue-100/70"
-                            : hasRowActions
-                              ? "hover:bg-blue-50"
-                              : "hover:bg-slate-50"
+                        } ${hasRowActions ? "cursor-pointer select-none" : ""} ${isSelected
+                          ? "bg-blue-50/80 hover:bg-blue-100/70"
+                          : hasRowActions
+                            ? "hover:bg-blue-50"
+                            : "hover:bg-slate-50"
                         }`}
                     >
                       {/* Checkbox column */}
@@ -795,9 +796,8 @@ export default function DataTable<T extends { id: string; isActive?: boolean }>(
                           <td
                             key={col.key}
                             style={{ width: col.width, textAlign: (col.align || "left") as any }}
-                            className={`px-4 py-4 ${isLast ? "pr-6" : ""} ${
-                              col.align === "right" ? "text-right" : col.align === "center" ? "text-center" : "text-left"
-                            }`}
+                            className={`px-4 py-4 ${isLast ? "pr-6" : ""} ${col.align === "right" ? "text-right" : col.align === "center" ? "text-center" : "text-left"
+                              }`}
                           >
                             {col.render ? col.render(row) : String((row as any)[col.key] ?? "—")}
                           </td>
@@ -877,11 +877,11 @@ export default function DataTable<T extends { id: string; isActive?: boolean }>(
       {selectedIds.length > 0 && hasRowActions && (
         <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-white/95 backdrop-blur-sm rounded-2xl shadow-xl border border-slate-200/90 px-4 py-2.5 flex items-center gap-2.5 animate-in fade-in slide-in-from-bottom-4 duration-200">
           {/* Selected count pill */}
-          <div className="flex items-center gap-2 pr-2.5 border-r border-slate-200">
-            <div className="w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center text-[10px] font-bold">
+          <div className="flex items-center gap-2 pr-3 border-r border-slate-200">
+            <div className="w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center text-[11px] font-bold">
               ✓
             </div>
-            <span className="text-xs font-bold text-slate-800 whitespace-nowrap">
+            <span className="text-[13px] font-bold text-slate-800 whitespace-nowrap">
               {selectedIds.length} selected
             </span>
           </div>
@@ -894,14 +894,14 @@ export default function DataTable<T extends { id: string; isActive?: boolean }>(
                 onView(firstSelectedRow);
                 setSelectedIds([]);
               }}
-              className="h-9 px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-colors whitespace-nowrap"
+              className="h-9 px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[13px] font-semibold flex items-center gap-1.5 shadow-sm transition-colors whitespace-nowrap"
             >
-              <Eye size={14} className="text-slate-500" />
+              <Eye size={15} className="text-slate-500" />
               <span>View</span>
             </button>
           )}
 
-          {/* Edit Button */}
+          {/* Edit / Open Button */}
           {onEdit && firstSelectedRow && (
             <button
               type="button"
@@ -909,85 +909,140 @@ export default function DataTable<T extends { id: string; isActive?: boolean }>(
                 onEdit(firstSelectedRow);
                 setSelectedIds([]);
               }}
-              className="h-9 px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-colors whitespace-nowrap"
+              className="h-9 px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[13px] font-semibold flex items-center gap-1.5 shadow-sm transition-colors whitespace-nowrap"
             >
-              <Pencil size={14} className="text-slate-500" />
-              <span>Edit</span>
+              {editLabel === "Open" ? (
+                <ExternalLink size={15} className="text-slate-500" />
+              ) : (
+                <Pencil size={15} className="text-slate-500" />
+              )}
+              <span>{editLabel}</span>
             </button>
           )}
 
-          {/* More Actions Dropdown */}
-          {(onDuplicate || (customActions && customActions.length > 0) || onDelete) && (
-            <div className="relative" ref={moreActionsRef}>
-              <button
-                type="button"
-                onClick={() => setShowMoreActions((prev) => !prev)}
-                className="h-9 px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-colors whitespace-nowrap"
-              >
-                <span>More Actions</span>
-                <ChevronDown size={14} className="text-slate-400" />
-              </button>
+          {/* Primary Custom Actions (Open Folder promoted outside More Actions) */}
+          {(() => {
+            if (!customActions || !firstSelectedRow) return null;
+            const openFolderActions = customActions.filter((action) => {
+              const label =
+                typeof action.label === "function"
+                  ? action.label(firstSelectedRow)
+                  : action.label;
+              return typeof label === "string" && label.trim().toLowerCase() === "open folder";
+            });
+            return openFolderActions.map((action, i) => {
+              const label =
+                typeof action.label === "function"
+                  ? action.label(firstSelectedRow)
+                  : action.label;
+              const icon =
+                typeof action.icon === "function"
+                  ? action.icon(firstSelectedRow)
+                  : action.icon;
+              return (
+                <button
+                  key={`open-folder-${i}`}
+                  type="button"
+                  onClick={() => {
+                    action.onClick(firstSelectedRow);
+                    setSelectedIds([]);
+                  }}
+                  className="h-9 px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[13px] font-semibold flex items-center gap-1.5 shadow-sm transition-colors whitespace-nowrap"
+                >
+                  {icon as React.ReactNode}
+                  <span>{label as React.ReactNode}</span>
+                </button>
+              );
+            });
+          })()}
 
-              {showMoreActions && (
-                <div className="absolute bottom-full left-0 mb-2 z-50 w-44 bg-white rounded-xl shadow-xl border border-slate-200 p-1.5 animate-in fade-in zoom-in-95 duration-100">
-                  {onDuplicate && firstSelectedRow && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        onDuplicate(firstSelectedRow);
-                        setSelectedIds([]);
-                        setShowMoreActions(false);
-                      }}
-                      className="w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2"
-                    >
-                      <Copy size={14} className="text-slate-400" />
-                      <span>Duplicate</span>
-                    </button>
-                  )}
-                  {customActions &&
-                    firstSelectedRow &&
-                    customActions.map((action, i) => {
-                      const label =
-                        typeof action.label === "function"
-                          ? action.label(firstSelectedRow)
-                          : action.label;
-                      const icon =
-                        typeof action.icon === "function"
-                          ? action.icon(firstSelectedRow)
-                          : action.icon;
-                      return (
-                        <button
-                          key={i}
-                          type="button"
-                          onClick={() => {
-                            action.onClick(firstSelectedRow);
-                            setSelectedIds([]);
-                            setShowMoreActions(false);
-                          }}
-                          className="w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2"
-                        >
-                          {icon as React.ReactNode}
-                          <span>{label as React.ReactNode}</span>
-                        </button>
-                      );
-                    })}
-                  {onDelete && (
-                    <>
-                      <div className="h-px bg-slate-100 my-1" />
+          {/* More Actions Dropdown */}
+          {(() => {
+            const moreCustomActions =
+              customActions && firstSelectedRow
+                ? customActions.filter((action) => {
+                    const label =
+                      typeof action.label === "function"
+                        ? action.label(firstSelectedRow)
+                        : action.label;
+                    return !(typeof label === "string" && label.trim().toLowerCase() === "open folder");
+                  })
+                : [];
+            const hasMoreActions = Boolean(
+              (onDuplicate && firstSelectedRow) || moreCustomActions.length > 0 || onDelete
+            );
+            if (!hasMoreActions) return null;
+            return (
+              <div className="relative" ref={moreActionsRef}>
+                <button
+                  type="button"
+                  onClick={() => setShowMoreActions((prev) => !prev)}
+                  className="h-9 px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[13px] font-semibold flex items-center gap-1.5 shadow-sm transition-colors whitespace-nowrap"
+                >
+                  <span>More Actions</span>
+                  <ChevronDown size={15} className="text-slate-400" />
+                </button>
+
+                {showMoreActions && (
+                  <div className="absolute bottom-full left-0 mb-2 z-50 w-48 bg-white rounded-xl shadow-xl border border-slate-200 p-1.5 animate-in fade-in zoom-in-95 duration-100">
+                    {onDuplicate && firstSelectedRow && (
                       <button
                         type="button"
-                        onClick={handleBulkDelete}
-                        className="w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-red-600 hover:bg-red-50 flex items-center gap-2"
+                        onClick={() => {
+                          onDuplicate(firstSelectedRow);
+                          setSelectedIds([]);
+                          setShowMoreActions(false);
+                        }}
+                        className="w-full text-left px-3 py-2 rounded-lg text-[13px] font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2"
                       >
-                        <Trash2 size={14} />
-                        <span>Delete Selected ({selectedIds.length})</span>
+                        <Copy size={15} className="text-slate-400" />
+                        <span>Duplicate</span>
                       </button>
-                    </>
-                  )}
-                </div>
-              )}
-            </div>
-          )}
+                    )}
+                    {firstSelectedRow &&
+                      moreCustomActions.map((action, i) => {
+                        const label =
+                          typeof action.label === "function"
+                            ? action.label(firstSelectedRow)
+                            : action.label;
+                        const icon =
+                          typeof action.icon === "function"
+                            ? action.icon(firstSelectedRow)
+                            : action.icon;
+                        return (
+                          <button
+                            key={i}
+                            type="button"
+                            onClick={() => {
+                              action.onClick(firstSelectedRow);
+                              setSelectedIds([]);
+                              setShowMoreActions(false);
+                            }}
+                            className="w-full text-left px-3 py-2 rounded-lg text-[13px] font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2"
+                          >
+                            {icon as React.ReactNode}
+                            <span>{label as React.ReactNode}</span>
+                          </button>
+                        );
+                      })}
+                    {onDelete && (
+                      <>
+                        <div className="h-px bg-slate-100 my-1" />
+                        <button
+                          type="button"
+                          onClick={handleBulkDelete}
+                          className="w-full text-left px-3 py-2 rounded-lg text-[13px] font-medium text-red-600 hover:bg-red-50 flex items-center gap-2"
+                        >
+                          <Trash2 size={15} />
+                          <span>Delete Selected ({selectedIds.length})</span>
+                        </button>
+                      </>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })()}
 
           <div className="w-px h-5 bg-slate-200 mx-1" />
 
@@ -995,9 +1050,9 @@ export default function DataTable<T extends { id: string; isActive?: boolean }>(
           <button
             type="button"
             onClick={() => setSelectedIds([])}
-            className="h-9 px-3 rounded-xl text-xs font-semibold text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors flex items-center gap-1"
+            className="h-9 px-3 rounded-xl text-[13px] font-semibold text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors flex items-center gap-1.5"
           >
-            <X size={14} />
+            <X size={15} />
             <span>Cancel</span>
           </button>
         </div>

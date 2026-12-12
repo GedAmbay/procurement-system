@@ -12,76 +12,84 @@ export async function GET(req: NextRequest) {
   const session = await auth();
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const url = new URL(req.url);
-  const search = url.searchParams.get("search") || "";
-  const status = url.searchParams.get("status") || "";
-  const officeId = url.searchParams.get("officeId") || "";
-  const fiscalYear = url.searchParams.get("fiscalYear") || "";
+  try {
+    const url = new URL(req.url);
+    const search = url.searchParams.get("search") || "";
+    const status = url.searchParams.get("status") || "";
+    const officeId = url.searchParams.get("officeId") || "";
+    const fiscalYear = url.searchParams.get("fiscalYear") || "";
+    const limitParam = parseInt(url.searchParams.get("limit") || "", 10);
+    const take = !isNaN(limitParam) && limitParam > 0 ? Math.min(limitParam, 500) : undefined;
 
-  const user = session.user as any;
-  const whereClause: any = {};
+    const user = session.user as any;
+    const whereClause: any = {};
 
-  if (search) {
-    whereClause.OR = [
-      { prNumber: { contains: search } },
-      { purpose: { contains: search } },
-      { office: { name: { contains: search } } },
-      { office: { code: { contains: search } } },
-    ];
+    if (search) {
+      whereClause.OR = [
+        { prNumber: { contains: search } },
+        { purpose: { contains: search } },
+        { office: { name: { contains: search } } },
+        { office: { code: { contains: search } } },
+      ];
 
-    const parsedAmount = parseFloat(search.replace(/,/g, ''));
-    if (!isNaN(parsedAmount)) {
-      whereClause.OR.push({ totalAmount: { equals: parsedAmount } });
+      const parsedAmount = parseFloat(search.replace(/,/g, ''));
+      if (!isNaN(parsedAmount)) {
+        whereClause.OR.push({ totalAmount: { equals: parsedAmount } });
+      }
     }
-  }
-  if (status) {
-    whereClause.status = status;
-  }
-  if (officeId) {
-    whereClause.officeId = officeId;
-  }
-  if (fiscalYear && fiscalYear !== "null") {
-    const parsedYear = parseInt(fiscalYear, 10);
-    if (!isNaN(parsedYear)) {
-      whereClause.fiscalYear = parsedYear;
+    if (status) {
+      whereClause.status = status;
     }
-  }
-
-  const prs = await prisma.purchaseRequest.findMany({
-    where: whereClause,
-    include: {
-      office: { select: { name: true, code: true } },
-      requestedBy: { select: { name: true } },
-      fundSource: { select: { name: true, code: true } },
-    },
-    orderBy: { updatedAt: "desc" },
-  });
-
-  const prIds = prs.map((p) => p.id);
-  const recentLogs = prIds.length > 0
-    ? await prisma.documentAuditLog.findMany({
-        where: {
-          documentId: { in: prIds },
-          action: { in: ["SAVE", "UPDATE", "CREATE"] },
-        },
-        orderBy: { createdAt: "desc" },
-        include: { user: { select: { name: true } } },
-      })
-    : [];
-
-  const lastLogMap = new Map<string, string>();
-  for (const log of recentLogs) {
-    if (!lastLogMap.has(log.documentId) && log.user?.name) {
-      lastLogMap.set(log.documentId, log.user.name);
+    if (officeId) {
+      whereClause.officeId = officeId;
     }
+    if (fiscalYear && fiscalYear !== "null") {
+      const parsedYear = parseInt(fiscalYear, 10);
+      if (!isNaN(parsedYear)) {
+        whereClause.fiscalYear = parsedYear;
+      }
+    }
+
+    const prs = await prisma.purchaseRequest.findMany({
+      where: whereClause,
+      include: {
+        office: { select: { name: true, code: true } },
+        requestedBy: { select: { name: true } },
+        fundSource: { select: { name: true, code: true } },
+      },
+      orderBy: { updatedAt: "desc" },
+      ...(take ? { take } : {}),
+    });
+
+    const prIds = prs.map((p) => p.id);
+    const recentLogs = prIds.length > 0
+      ? await prisma.documentAuditLog.findMany({
+          where: {
+            documentId: { in: prIds },
+            action: { in: ["SAVE", "UPDATE", "CREATE"] },
+          },
+          orderBy: { createdAt: "desc" },
+          include: { user: { select: { name: true } } },
+        })
+      : [];
+
+    const lastLogMap = new Map<string, string>();
+    for (const log of recentLogs) {
+      if (!lastLogMap.has(log.documentId) && log.user?.name) {
+        lastLogMap.set(log.documentId, log.user.name);
+      }
+    }
+
+    const result = prs.map((pr) => ({
+      ...pr,
+      lastModifiedBy: lastLogMap.get(pr.id) || pr.requestedBy?.name || null,
+    }));
+
+    return NextResponse.json(result);
+  } catch (error) {
+    console.error("GET /api/purchase-requests error:", error);
+    return NextResponse.json({ error: "Failed to load purchase requests" }, { status: 500 });
   }
-
-  const result = prs.map((pr) => ({
-    ...pr,
-    lastModifiedBy: lastLogMap.get(pr.id) || pr.requestedBy?.name || null,
-  }));
-
-  return NextResponse.json(result);
 }
 
 export async function POST(req: NextRequest) {

@@ -1679,22 +1679,12 @@ export default function RfqLivePreviewPage() {
           {/* Dedicated Pinned Footer */}
           {panelView === "details" && (
             <div className="shrink-0 p-4 px-5 border-t border-slate-200/80 bg-slate-50/90 rounded-b-2xl flex items-center justify-between">
-              <div className="flex flex-col">
-                <span className="text-[11px] text-slate-500 font-medium">
-                  {mainItems.length} {mainItems.length === 1 ? "item" : "items"}
-                </span>
-                <span className="text-sm font-extrabold text-blue-700">
-                  ABC: ₱{formatCurrency(rfq.pr?.totalAmount || 0).replace("₱", "")}
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSaveModalOpen(true)}
-                disabled={submitting}
-                className="btn btn-primary px-6 py-2 rounded-xl text-sm font-semibold shadow-xs"
-              >
-                {submitting ? "Saving..." : "Save"}
-              </button>
+              <span className="text-xs text-slate-500 font-medium">
+                {mainItems.length} {mainItems.length === 1 ? "item" : "items"}
+              </span>
+              <span className="text-sm font-extrabold text-blue-700">
+                ABC: ₱{formatCurrency(rfq.pr?.totalAmount || 0).replace("₱", "")}
+              </span>
             </div>
           )}
 

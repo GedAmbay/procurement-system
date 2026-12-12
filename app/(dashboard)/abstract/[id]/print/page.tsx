@@ -80,6 +80,7 @@ export default function AbstractLivePreviewPage() {
   const [showAllSigs, setShowAllSigs] = useState(false);
   const [reqOfficerName, setReqOfficerName] = useState("");
   const [reqOfficerOffice, setReqOfficerOffice] = useState("");
+  const [purpose, setPurpose] = useState("");
   const [pageBreaks, setPageBreaks] = useState<(number | string)[]>([]);
   const [activeLeavesOnDate, setActiveLeavesOnDate] = useState<any[]>([]);
 
@@ -213,6 +214,7 @@ export default function AbstractLivePreviewPage() {
             setReqOfficerName(d.reqOfficerName || d.rfq.pr.requestedBy || "");
             setReqOfficerOffice(d.reqOfficerOffice || d.rfq.pr.office?.name || "");
           }
+          setPurpose(d.purpose ?? d.rfq?.pr?.purpose ?? "");
           if (d.docDate) setDocDate(new Date(d.docDate).toISOString().split("T")[0]);
           if (d.bacResNo) setBacResNo(d.bacResNo);
           if (d.dateReceived)
@@ -446,6 +448,7 @@ export default function AbstractLivePreviewPage() {
         dateAwarded,
         reqOfficerName,
         reqOfficerOffice,
+        purpose,
         signatoriesData: { selectedSigIds, sigOverrides },
       };
       if (newStatus) payload.status = newStatus;
@@ -517,6 +520,7 @@ export default function AbstractLivePreviewPage() {
       dateAwarded,
       reqOfficerName,
       reqOfficerOffice,
+      purpose,
       selectedSigIds,
       sigOverrides,
       dirtyQuotations: Array.from(dirtyQuotationIds),
@@ -1022,7 +1026,7 @@ export default function AbstractLivePreviewPage() {
                         </span>{" "}
                         for{" "}
                         <span style={{ fontWeight: "700", textDecoration: "underline" }}>
-                          {pr?.purpose || "_________________________________"}
+                          {purpose || "_________________________________"}
                         </span>{" "}
                         needed for use in the{" "}
                         {(reqOfficerOffice || pr?.office?.name || "________________________").replace(/^the\s+/i, "")},
@@ -1328,6 +1332,20 @@ export default function AbstractLivePreviewPage() {
                     <p className="text-[10px] text-slate-400 mt-1">
                       Leave blank if not yet assigned by custodian.
                     </p>
+                  </div>
+
+                  <div>
+                    <label className="form-label text-xs font-semibold text-slate-800">
+                      Purpose
+                    </label>
+                    <textarea
+                      rows={3}
+                      value={purpose}
+                      onChange={(e) => setPurpose(e.target.value)}
+                      disabled={isReadOnly}
+                      placeholder="Enter purpose of procurement..."
+                      className="form-input text-xs bg-white resize-y"
+                    />
                   </div>
 
                   {/* Show/Hide PR Number on Document Toggle */}
@@ -1870,22 +1888,12 @@ export default function AbstractLivePreviewPage() {
           {/* Dedicated Pinned Footer */}
           {panelView === "details" && (
             <div className="shrink-0 p-4 px-5 border-t border-slate-200/80 bg-slate-50/90 rounded-b-2xl flex items-center justify-between">
-              <div className="flex flex-col">
-                <span className="text-[11px] text-slate-500 font-medium">
-                  {mainItems.length} {mainItems.length === 1 ? "item" : "items"}
-                </span>
-                <span className="text-sm font-extrabold text-blue-700">
-                  {recommendedQuote ? `Lowest: ₱${fmt2(recommendedQuote.totalAmount)}` : "No bids"}
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSaveModalOpen(true)}
-                disabled={submitting}
-                className="btn btn-primary px-6 py-2 rounded-xl text-sm font-semibold shadow-xs"
-              >
-                {submitting ? "Saving..." : "Save"}
-              </button>
+              <span className="text-xs text-slate-500 font-medium">
+                {mainItems.length} {mainItems.length === 1 ? "item" : "items"}
+              </span>
+              <span className="text-sm font-extrabold text-blue-700">
+                {recommendedQuote ? `Lowest: ₱${fmt2(recommendedQuote.totalAmount)}` : "No bids"}
+              </span>
             </div>
           )}
 

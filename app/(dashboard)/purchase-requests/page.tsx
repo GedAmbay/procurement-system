@@ -129,8 +129,8 @@ export default function PurchaseRequestsPage() {
         columns={columns}
         searchPlaceholder="Search..."
         onAdd={() => router.push("/purchase-requests/new")}
-        onView={(row) => router.push(`/purchase-requests/${row.id}?mode=view`)}
         onEdit={handleEdit}
+        editLabel="Open"
         onRowDoubleClick={handleEdit}
         onDuplicate={handleDuplicate}
         onDelete={handleDelete}

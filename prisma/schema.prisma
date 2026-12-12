@@ -299,6 +299,7 @@ model AbstractOfCanvass {
   dateAwarded      DateTime?
   reqOfficerName   String?
   reqOfficerOffice String?
+  purpose          String?
   signatoriesData  Json?
 
   @@index([fiscalYear, status])

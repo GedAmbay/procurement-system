@@ -145,8 +145,8 @@ export default function abstractPage() {
         apiPath="/api/abstract"
         columns={columns}
         searchPlaceholder="Search..."
-        onView={(row) => router.push(`/abstract/${row.id}?mode=view`)}
         onEdit={handleEdit}
+        editLabel="Open"
         onRowDoubleClick={handleEdit}
         onDuplicate={handleDuplicate}
         onDelete={handleDelete}

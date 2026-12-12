@@ -297,7 +297,11 @@ export default function CalendarWidget() {
   useEffect(() => {
     if (canEdit && prs.length === 0) {
       fetch("/api/purchase-requests?limit=100")
-        .then((res) => res.json())
+        .then(async (res) => {
+          if (!res.ok) return [];
+          const text = await res.text();
+          return text ? JSON.parse(text) : [];
+        })
         .then((data) => {
           if (Array.isArray(data)) setPrs(data);
         })

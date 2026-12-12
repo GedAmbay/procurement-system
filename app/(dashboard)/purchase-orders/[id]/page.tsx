@@ -1028,7 +1028,7 @@ export default function PurchaseOrderEditor() {
 
                       <div
                         className="border-t-[2px] border-black grid text-[15px]"
-                        style={{ gridTemplateColumns: "15% 10% 36.79% 10% 12% 14%" }}
+                        style={{ gridTemplateColumns: "10% 8% 44% 10% 14% 14%" }}
                       >
                         <div className="col-span-3 border-r-[2px] border-black p-0 px-1 flex flex-col justify-between">
                           {/* Row 1: Supplier */}
@@ -1122,7 +1122,7 @@ export default function PurchaseOrderEditor() {
 
                       <div
                         className="border-t-[2px] border-black grid text-[15px]"
-                        style={{ gridTemplateColumns: "15% 10% 36.79% 12% 16% 16%" }}
+                        style={{ gridTemplateColumns: "10% 8% 44% 10% 14% 14%" }}
                       >
                         <div className="col-span-3 border-r-[2px] border-black">
                           <div className="flex items-center border-b border-black p-0 px-1">
@@ -1236,7 +1236,7 @@ export default function PurchaseOrderEditor() {
 
                         <div
                           className="grid pb-2"
-                          style={{ gridTemplateColumns: "15% 10% 36.79% 10% 12% 14%" }}
+                          style={{ gridTemplateColumns: "10% 8% 44% 10% 14% 14%" }}
                         >
                           <div className="col-span-3 pl-4 pr-2">
                             <div className="mb-8">Conforme:</div>
@@ -1951,22 +1951,12 @@ export default function PurchaseOrderEditor() {
           {/* Dedicated Pinned Footer */}
           {panelView === "details" && (
             <div className="shrink-0 p-4 px-5 border-t border-slate-200/80 bg-slate-50/90 rounded-b-2xl flex items-center justify-between">
-              <div className="flex flex-col">
-                <span className="text-[11px] text-slate-500 font-medium">
-                  {mainItems.length} {mainItems.length === 1 ? "item" : "items"}
-                </span>
-                <span className="text-sm font-extrabold text-blue-700">
-                  Total: {formatCurrency(poTotalAmount)}
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSaveModalOpen(true)}
-                disabled={submitting || isReadOnly}
-                className="btn btn-primary px-6 py-2 rounded-xl text-sm font-semibold shadow-xs"
-              >
-                {submitting ? "Saving..." : "Save"}
-              </button>
+              <span className="text-xs text-slate-500 font-medium">
+                {mainItems.length} {mainItems.length === 1 ? "item" : "items"}
+              </span>
+              <span className="text-sm font-extrabold text-blue-700">
+                Total: {formatCurrency(poTotalAmount)}
+              </span>
             </div>
           )}
 

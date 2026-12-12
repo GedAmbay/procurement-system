@@ -332,8 +332,6 @@ function LoginForm() {
 
             <div style={{ marginTop: "1.75rem", paddingTop: "1.25rem", borderTop: "1px solid #e2e8f0" }}>
               <p style={{ color: "#94a3b8", fontSize: "0.75rem", textAlign: "center", lineHeight: 1.5 }}>
-                Accounts are issued exclusively by the System Administrator.
-                <br />
                 For password resets or access issues, contact your Admin.
               </p>
             </div>

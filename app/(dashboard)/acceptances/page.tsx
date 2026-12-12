@@ -150,8 +150,8 @@ export default function AcceptancesPage() {
         columns={columns}
         searchPlaceholder="Search ..."
         onAdd={openAddModal}
-        onView={(row) => router.push(`/acceptances/hub/${row.poId}`)}
         onEdit={(row) => router.push(`/acceptances/hub/${row.poId}`)}
+        editLabel="Open"
         customActions={[
           {
             label: "Open Folder",

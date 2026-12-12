@@ -1412,22 +1412,12 @@ export default function AcceptanceEditor() {
           {/* Dedicated Pinned Footer */}
           {panelView === "details" && (
             <div className="shrink-0 p-4 px-5 border-t border-slate-200/80 bg-slate-50/90 rounded-b-2xl flex items-center justify-between">
-              <div className="flex flex-col">
-                <span className="text-[11px] text-slate-500 font-medium">
-                  {deliveredItemsCount} of {mainItems.length} delivered
-                </span>
-                <span className="text-sm font-extrabold text-blue-700">
-                  Total: {formatCurrency(totalAmount)}
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSaveModalOpen(true)}
-                disabled={submitting || isReadOnly}
-                className="btn btn-primary px-6 py-2 rounded-xl text-sm font-semibold shadow-xs"
-              >
-                {submitting ? "Saving..." : "Save"}
-              </button>
+              <span className="text-xs text-slate-500 font-medium">
+                {deliveredItemsCount} of {mainItems.length} delivered
+              </span>
+              <span className="text-sm font-extrabold text-blue-700">
+                Total: {formatCurrency(totalAmount)}
+              </span>
             </div>
           )}
 

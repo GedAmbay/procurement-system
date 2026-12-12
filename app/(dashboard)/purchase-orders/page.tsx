@@ -171,8 +171,8 @@ export default function PurchaseOrdersPage() {
         apiPath="/api/purchase-orders"
         columns={columns}
         searchPlaceholder="Search..."
-        onView={(row) => router.push(`/purchase-orders/${row.id}?mode=view`)}
         onEdit={handleEdit}
+        editLabel="Open"
         onRowDoubleClick={handleEdit}
         onDelete={handleDelete}
         customActions={[

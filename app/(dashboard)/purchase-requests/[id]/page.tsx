@@ -1847,22 +1847,12 @@ export default function PurchaseRequestEditor() {
           {/* Dedicated Pinned Footer */}
           {panelView === "details" && (
             <div className="shrink-0 p-4 px-5 border-t border-slate-200/80 bg-slate-50/90 rounded-b-2xl flex items-center justify-between">
-              <div className="flex flex-col">
-                <span className="text-[11px] text-slate-500 font-medium">
-                  {mainItems.length} {mainItems.length === 1 ? "item" : "items"}
-                </span>
-                <span className="text-base font-extrabold text-emerald-600">
-                  {formatCurrency(totalAmount)}
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={handleSubmit(onSubmit)}
-                disabled={submitting}
-                className="btn btn-primary px-6 py-2 rounded-xl text-sm font-semibold shadow-xs"
-              >
-                {submitting ? "Saving..." : "Save"}
-              </button>
+              <span className="text-xs text-slate-500 font-medium">
+                {mainItems.length} {mainItems.length === 1 ? "item" : "items"}
+              </span>
+              <span className="text-base font-extrabold text-emerald-600">
+                {formatCurrency(totalAmount)}
+              </span>
             </div>
           )}
 
