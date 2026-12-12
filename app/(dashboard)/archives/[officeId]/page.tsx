@@ -5,6 +5,7 @@ import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { FileText, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import DataTable from "@/components/ui/data-table";
+import ExpandablePurposeCell from "@/components/ui/expandable-purpose-cell";
 import { formatCurrency } from "@/lib/utils";
 
 interface FolderRecord {
@@ -55,14 +56,7 @@ export default function OfficeArchivePage() {
       key: "purpose",
       label: "Purpose",
       align: "left",
-      render: (row: FolderRecord) => (
-        <div 
-          className="text-sm text-slate-700 leading-relaxed line-clamp-2 pr-6" 
-          title={row.purpose}
-        >
-          {row.purpose}
-        </div>
-      ),
+      render: (row: FolderRecord) => <ExpandablePurposeCell text={row.purpose} />,
     },
     {
       key: "totalAmount",

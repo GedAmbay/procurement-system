@@ -28,6 +28,7 @@ import ModifiedDateCell from "@/components/ui/modified-date-cell";
 import FormModal from "@/components/ui/form-modal";
 import ConfirmModal from "@/components/ui/confirm-modal";
 import CustomSelect from "@/components/ui/custom-select";
+import ExpandablePurposeCell from "@/components/ui/expandable-purpose-cell";
 import StatusBadge from "@/components/ui/status-badge";
 import { formatCurrency } from "@/lib/utils";
 import { toast } from "sonner";
@@ -664,12 +665,10 @@ export default function RFQPage() {
 
                       {/* Purpose */}
                       <td className="px-4 py-4">
-                        <span
-                          className="text-slate-600 line-clamp-1 max-w-[340px]"
-                          title={rfq.pr?.purpose}
-                        >
-                          {rfq.pr?.purpose || "—"}
-                        </span>
+                        <ExpandablePurposeCell
+                          text={rfq.pr?.purpose}
+                          maxWidth="340px"
+                        />
                       </td>
 
                       {/* Approved Budget */}

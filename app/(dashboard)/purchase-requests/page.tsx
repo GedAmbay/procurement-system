@@ -5,6 +5,7 @@ import { FileText, Printer, Eye, CheckCircle2, XCircle, Clock, Send, FolderOpen 
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import DataTable from "@/components/ui/data-table";
+import ExpandablePurposeCell from "@/components/ui/expandable-purpose-cell";
 import ModifiedDateCell from "@/components/ui/modified-date-cell";
 import { formatCurrency, PR_STATUS_LABELS } from "@/lib/utils";
 
@@ -72,14 +73,7 @@ export default function PurchaseRequestsPage() {
       key: "purpose",
       label: "Purpose",
       align: "left",
-      render: (row: PR) => (
-        <div style={{
-          fontSize: "0.875rem", color: "#334155",
-          maxWidth: "600px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis"
-        }}>
-          {row.purpose}
-        </div>
-      ),
+      render: (row: PR) => <ExpandablePurposeCell text={row.purpose} />,
     },
     {
       key: "totalAmount",

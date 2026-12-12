@@ -26,6 +26,7 @@ import Link from "next/link";
 import { toast } from "sonner";
 import { formatCurrency } from "@/lib/utils";
 import ConfirmModal from "@/components/ui/confirm-modal";
+import { FormattedCellText } from "@/components/ui/formatted-cell-text";
 import {
   AcceptanceExcelTableGrid,
   AcceptanceLineItemData,
@@ -1189,7 +1190,7 @@ export default function AcceptanceEditor() {
                 <div>
                   <label className="form-label">Description</label>
                   <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-medium text-slate-800 leading-relaxed">
-                    {activeMain.item.description}
+                    <FormattedCellText text={activeMain.item.description} />
                   </div>
                 </div>
 
@@ -1299,9 +1300,10 @@ export default function AcceptanceEditor() {
                           className="flex items-center justify-between p-2 rounded-lg bg-slate-50 border border-slate-200 text-xs"
                         >
                           <span className="truncate pr-2 font-medium text-slate-700">
-                            {sp.item.description || (
-                              <em className="text-slate-400">Empty specification</em>
-                            )}
+                            <FormattedCellText
+                              text={sp.item.description}
+                              fallback={<em className="text-slate-400">Empty specification</em>}
+                            />
                           </span>
                           <button
                             type="button"
@@ -1389,7 +1391,7 @@ export default function AcceptanceEditor() {
                   </h3>
                   <p className="text-xs text-slate-500 truncate mt-0.5 font-medium">
                     Item {activeMain ? activeMain.mainIndex + 1 : ""} ·{" "}
-                    {activeMain?.item.description || "Untitled item"}
+                    <FormattedCellText text={activeMain?.item.description} fallback="Untitled item" />
                   </p>
                 </div>
 
@@ -1397,7 +1399,7 @@ export default function AcceptanceEditor() {
                 <div>
                   <label className="form-label">Description</label>
                   <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs font-medium text-slate-800 leading-relaxed whitespace-pre-wrap">
-                    {activeSpec.item.description}
+                    <FormattedCellText text={activeSpec.item.description} />
                   </div>
                   <p className="text-[11px] text-slate-400 mt-1">
                     Prints under the item. Spec lines have no price or quantity.

@@ -392,7 +392,7 @@ export function AcceptanceExcelTableGrid({
                 key={idx}
                 className={`group/row transition-colors h-[21px] ${
                   isZeroDelivered ? "print:hidden" : ""
-                } ${!isReadOnly && isRowSelected && selectedCell === null ? "bg-blue-50/70" : ""}`}
+                } ${!isReadOnly && isRowSelected && selectedCell === null ? "bg-blue-50/70 print:!bg-transparent" : ""}`}
               >
                 {/* Col 0 (Editable Col 0): Stock/Property No */}
                 <td
@@ -402,7 +402,7 @@ export function AcceptanceExcelTableGrid({
                     !isReadOnly ? "cursor-cell" : ""
                   } ${
                     selectedCell?.row === idx && selectedCell?.col === 0
-                      ? "outline outline-2 outline-[#1d4ed8] -outline-offset-2 bg-[#1d4ed8]/10 z-20"
+                      ? "outline outline-2 outline-[#1d4ed8] -outline-offset-2 bg-[#1d4ed8]/10 z-20 print:!outline-none print:!bg-transparent"
                       : ""
                   }`}
                   style={{ borderBottomStyle: "dashed" }}
@@ -437,7 +437,7 @@ export function AcceptanceExcelTableGrid({
                     !isReadOnly ? "cursor-cell" : ""
                   } ${isSpec ? "" : hasSpecs ? "font-bold" : ""} ${
                     selectedCell?.row === idx && selectedCell?.col === 1
-                      ? "outline outline-2 outline-[#1d4ed8] -outline-offset-2 bg-[#1d4ed8]/10 z-20"
+                      ? "outline outline-2 outline-[#1d4ed8] -outline-offset-2 bg-[#1d4ed8]/10 z-20 print:!outline-none print:!bg-transparent"
                       : ""
                   }`}
                   style={{ borderBottomStyle: "dashed" }}
@@ -477,7 +477,7 @@ export function AcceptanceExcelTableGrid({
                     !isReadOnly ? "cursor-cell" : ""
                   } ${
                     selectedCell?.row === idx && selectedCell?.col === 2
-                      ? "outline outline-2 outline-[#1d4ed8] -outline-offset-2 bg-[#1d4ed8]/10 z-20"
+                      ? "outline outline-2 outline-[#1d4ed8] -outline-offset-2 bg-[#1d4ed8]/10 z-20 print:!outline-none print:!bg-transparent"
                       : ""
                   }`}
                   style={{ borderBottomStyle: "dashed" }}
@@ -512,7 +512,7 @@ export function AcceptanceExcelTableGrid({
                     !isReadOnly ? "cursor-cell" : ""
                   } ${
                     selectedCell?.row === idx && selectedCell?.col === 3
-                      ? "outline outline-2 outline-[#1d4ed8] -outline-offset-2 bg-[#1d4ed8]/10 z-20"
+                      ? "outline outline-2 outline-[#1d4ed8] -outline-offset-2 bg-[#1d4ed8]/10 z-20 print:!outline-none print:!bg-transparent"
                       : ""
                   }`}
                   style={{ borderBottomStyle: "dashed" }}

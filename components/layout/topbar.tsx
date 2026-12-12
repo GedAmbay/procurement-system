@@ -209,7 +209,7 @@ export default function Topbar({ user }: TopbarProps) {
           >
             {/* Avatar with User icon & online dot */}
             <div className="relative shrink-0">
-              <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-blue-600 via-indigo-600 to-purple-600 flex items-center justify-center text-white ring-2 ring-white/90 shadow-2xs">
+              <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#1e2d4a] to-[#2a3f66] flex items-center justify-center text-white ring-2 ring-white/90 shadow-2xs">
                 <User size={15} className="stroke-[2.25]" />
               </div>
               <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-500 border-2 border-white rounded-full" />
@@ -245,7 +245,7 @@ export default function Topbar({ user }: TopbarProps) {
               <div className="p-3.5 bg-gradient-to-b from-slate-50 via-blue-50/30 to-white border-b border-slate-100">
                 <div className="flex items-start gap-3">
                   <div className="relative shrink-0">
-                    <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-purple-600 flex items-center justify-center text-white ring-2 ring-white shadow-xs">
+                    <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#1e2d4a] to-[#2a3f66] flex items-center justify-center text-white ring-2 ring-white shadow-xs">
                       <User size={18} className="stroke-[2.25]" />
                     </div>
                     <span

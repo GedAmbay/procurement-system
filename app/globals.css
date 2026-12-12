@@ -3,17 +3,29 @@
 @theme {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
-  --color-primary-50: #eff6ff;
-  --color-primary-100: #dbeafe;
-  --color-primary-200: #bfdbfe;
-  --color-primary-300: #93c5fd;
-  --color-primary-400: #60a5fa;
-  --color-primary-500: #3b82f6;
-  --color-primary-600: #2563eb;
-  --color-primary-700: #1d4ed8;
-  --color-primary-800: #1e40af;
-  --color-primary-900: #1e3a8a;
-  --color-primary-950: #172554;
+  --color-primary-50: #f1f5f9;
+  --color-primary-100: #e2e9f3;
+  --color-primary-200: #c5d3e6;
+  --color-primary-300: #9bb1d0;
+  --color-primary-400: #4b6594;
+  --color-primary-500: #2a3f66;
+  --color-primary-600: #1e2d4a;
+  --color-primary-700: #17233b;
+  --color-primary-800: #111b2e;
+  --color-primary-900: #0c1321;
+  --color-primary-950: #070b14;
+
+  --color-blue-50: #f1f5f9;
+  --color-blue-100: #e2e9f3;
+  --color-blue-200: #c5d3e6;
+  --color-blue-300: #9bb1d0;
+  --color-blue-400: #4b6594;
+  --color-blue-500: #2a3f66;
+  --color-blue-600: #1e2d4a;
+  --color-blue-700: #17233b;
+  --color-blue-800: #111b2e;
+  --color-blue-900: #0c1321;
+  --color-blue-950: #070b14;
 }
 
 :root {
@@ -22,7 +34,7 @@
   --color-sidebar-text: #94a3b8;
   --color-sidebar-text-active: #f1f5f9;
   --color-sidebar-hover: #373f50;
-  --color-sidebar-active: #1d4ed8;
+  --color-sidebar-active: #1e2d4a;
 
   --color-card-bg: #e8edf4;
   --color-page-bg: #e8edf4;
@@ -145,7 +157,7 @@
 }
 
 .sidebar.is-rail .sidebar-nav-item.active {
-  background-color: #2563eb;
+  background-color: #1e2d4a;
   color: #ffffff;
   margin-right: auto;
   padding-right: 0;
@@ -454,7 +466,7 @@
 }
 
 .btn-primary {
-  color: #2563eb;
+  color: #1e2d4a;
 }
 
 .btn-secondary {
@@ -848,8 +860,15 @@
   .no-print,
   .print\:hidden,
   header,
-  nav {
+  nav,
+  [data-sonner-toaster],
+  [data-sonner-toast],
+  section[aria-label^="Notifications"] {
     display: none !important;
+  }
+
+  .signatory-interactive {
+    background-color: transparent !important;
   }
 
   /* Full width container resets */

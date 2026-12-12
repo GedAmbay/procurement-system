@@ -81,6 +81,23 @@ export function parseFormattedText(text?: string | null): React.ReactNode {
   });
 }
 
+export function stripFormatting(text?: string | null): string {
+  if (!text) return "";
+  if (!text.includes("*")) return text;
+  return text.replace(FORMAT_REGEX, (match) => {
+    if (match.startsWith("***") && match.endsWith("***") && match.length >= 6) {
+      return match.slice(3, -3);
+    }
+    if (match.startsWith("**") && match.endsWith("**") && match.length >= 4) {
+      return match.slice(2, -2);
+    }
+    if (match.startsWith("*") && match.endsWith("*") && !match.startsWith("**") && match.length >= 2) {
+      return match.slice(1, -1);
+    }
+    return match;
+  });
+}
+
 /**
  * Component to display cell text with support for bold (**...**) and italic (*...*).
  */

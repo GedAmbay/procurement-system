@@ -476,7 +476,7 @@ export function PoExcelTableGrid({
                     !isReadOnly ? "cursor-cell" : ""
                   } ${
                     selectedCell?.row === idx && selectedCell?.col === 0
-                      ? "outline outline-2 outline-[#1d4ed8] -outline-offset-2 bg-[#1d4ed8]/10 z-20"
+                      ? "outline outline-2 outline-[#1d4ed8] -outline-offset-2 bg-[#1d4ed8]/10 z-20 print:!outline-none print:!bg-transparent"
                       : ""
                   }`}
                 >
@@ -526,7 +526,7 @@ export function PoExcelTableGrid({
                     !isReadOnly ? "cursor-cell" : ""
                   } ${
                     selectedCell?.row === idx && selectedCell?.col === 1
-                      ? "outline outline-2 outline-[#1d4ed8] -outline-offset-2 bg-[#1d4ed8]/10 z-20"
+                      ? "outline outline-2 outline-[#1d4ed8] -outline-offset-2 bg-[#1d4ed8]/10 z-20 print:!outline-none print:!bg-transparent"
                       : ""
                   }`}
                 >
@@ -560,7 +560,7 @@ export function PoExcelTableGrid({
                     !isReadOnly ? "cursor-cell" : ""
                   } ${isSpec ? "" : hasSpecs ? "font-bold" : ""} ${
                     selectedCell?.row === idx && selectedCell?.col === 2
-                      ? "outline outline-2 outline-[#1d4ed8] -outline-offset-2 bg-[#1d4ed8]/10 z-20"
+                      ? "outline outline-2 outline-[#1d4ed8] -outline-offset-2 bg-[#1d4ed8]/10 z-20 print:!outline-none print:!bg-transparent"
                       : ""
                   }`}
                 >
@@ -599,7 +599,7 @@ export function PoExcelTableGrid({
                     !isReadOnly ? "cursor-cell" : ""
                   } ${
                     selectedCell?.row === idx && selectedCell?.col === 3
-                      ? "outline outline-2 outline-[#1d4ed8] -outline-offset-2 bg-[#1d4ed8]/10 z-20"
+                      ? "outline outline-2 outline-[#1d4ed8] -outline-offset-2 bg-[#1d4ed8]/10 z-20 print:!outline-none print:!bg-transparent"
                       : ""
                   }`}
                 >
@@ -633,7 +633,7 @@ export function PoExcelTableGrid({
                     !isReadOnly ? "cursor-cell" : ""
                   } ${
                     selectedCell?.row === idx && selectedCell?.col === 4
-                      ? "outline outline-2 outline-[#1d4ed8] -outline-offset-2 bg-[#1d4ed8]/10 z-20"
+                      ? "outline outline-2 outline-[#1d4ed8] -outline-offset-2 bg-[#1d4ed8]/10 z-20 print:!outline-none print:!bg-transparent"
                       : ""
                   }`}
                 >
@@ -683,7 +683,7 @@ export function PoExcelTableGrid({
                       className={`border-r border-black p-0 leading-tight align-top relative ${
                         col === 2 ? "text-left px-1.5" : col === 4 ? "text-right px-2" : "text-center"
                       } ${!isReadOnly ? "cursor-cell" : ""} ${
-                        isSelected ? "outline outline-2 outline-[#1d4ed8] -outline-offset-2 bg-[#1d4ed8]/10 z-20" : ""
+                        isSelected ? "outline outline-2 outline-[#1d4ed8] -outline-offset-2 bg-[#1d4ed8]/10 z-20 print:!outline-none print:!bg-transparent" : ""
                       }`}
                     >
                       {isEditingThis ? (

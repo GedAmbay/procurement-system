@@ -30,6 +30,7 @@ import ConfirmModal from "@/components/ui/confirm-modal";
 import { EditablePreviewInput } from "@/components/documents/editable-preview-input";
 import { RfqExcelTableGrid, RfqLineItem } from "@/components/documents/rfq-excel-table-grid";
 import { FormattedCellText } from "@/components/ui/formatted-cell-text";
+import FormattedTextInput from "@/components/ui/formatted-text-input";
 import { handleTextFormattingKeyDown } from "@/lib/format-text-helpers";
 
 interface MainItemRef {
@@ -1427,22 +1428,14 @@ export default function RfqLivePreviewPage() {
                     <label className="form-label text-xs">Description *</label>
 
                   </div>
-                  <textarea
+                  <FormattedTextInput
                     rows={3}
                     value={activeMain.item.description || ""}
-                    onChange={(e) =>
+                    onChange={(newVal) =>
                       updateItemAt(activeMain.rawIndex, {
-                        description: e.target.value,
+                        description: newVal,
                         descriptionEdited: true,
                       })
-                    }
-                    onKeyDown={(e) =>
-                      handleTextFormattingKeyDown(e, (newVal) =>
-                        updateItemAt(activeMain.rawIndex, {
-                          description: newVal,
-                          descriptionEdited: true,
-                        })
-                      )
                     }
                     className="form-input text-sm"
                     placeholder="Enter item description..."
@@ -1635,7 +1628,8 @@ export default function RfqLivePreviewPage() {
                     SPEC LINE
                   </div>
                   <p className="text-xs font-bold text-slate-800 mt-1 truncate">
-                    Item {activeMain.displayNo} · {activeMain.item.description || "Item"}
+                    Item {activeMain.displayNo} ·{" "}
+                    <FormattedCellText text={activeMain.item.description} fallback="Item" />
                   </p>
                 </div>
 
@@ -1644,22 +1638,14 @@ export default function RfqLivePreviewPage() {
                     <label className="form-label text-xs">Description</label>
 
                   </div>
-                  <textarea
+                  <FormattedTextInput
                     rows={3}
                     value={activeSpec.item.description || ""}
-                    onChange={(e) =>
+                    onChange={(newVal) =>
                       updateItemAt(activeSpec.rawIndex, {
-                        description: e.target.value,
+                        description: newVal,
                         descriptionEdited: true,
                       })
-                    }
-                    onKeyDown={(e) =>
-                      handleTextFormattingKeyDown(e, (newVal) =>
-                        updateItemAt(activeSpec.rawIndex, {
-                          description: newVal,
-                          descriptionEdited: true,
-                        })
-                      )
                     }
                     className="form-input text-sm"
                     placeholder="Enter specification details..."

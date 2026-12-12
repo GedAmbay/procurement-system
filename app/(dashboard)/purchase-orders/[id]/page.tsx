@@ -6,6 +6,7 @@ import { useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import { EditablePreviewInput } from "@/components/documents/editable-preview-input";
 import { PoExcelTableGrid, PoLineItem } from "@/components/documents/po-excel-table-grid";
 import { FormattedCellText } from "@/components/ui/formatted-cell-text";
+import FormattedTextInput from "@/components/ui/formatted-text-input";
 import { handleTextFormattingKeyDown } from "@/lib/format-text-helpers";
 
 import { useState, useEffect, useMemo, useRef } from "react";
@@ -1352,7 +1353,7 @@ export default function PurchaseOrderEditor() {
                       onClick={() => !isReadOnly && setValue("orderType", "JOB")}
                       disabled={isReadOnly}
                       className={`py-1.5 px-3 text-xs font-semibold rounded-md transition-all flex items-center justify-center gap-1.5 ${isJob
-                        ? "bg-indigo-600 text-white shadow-sm"
+                        ? "bg-[#1e2d4a] text-white shadow-sm"
                         : "text-slate-500 hover:text-slate-800"
                         }`}
                     >
@@ -1642,22 +1643,14 @@ export default function PurchaseOrderEditor() {
                     </label>
 
                   </div>
-                  <textarea
+                  <FormattedTextInput
                     rows={2}
                     value={activeMain.item.description || ""}
-                    onChange={(e) =>
+                    onChange={(newVal) =>
                       updateItemAt(activeMain.rawIndex, {
-                        description: e.target.value,
+                        description: newVal,
                         descriptionEdited: true,
                       })
-                    }
-                    onKeyDown={(e) =>
-                      handleTextFormattingKeyDown(e, (newVal) =>
-                        updateItemAt(activeMain.rawIndex, {
-                          description: newVal,
-                          descriptionEdited: true,
-                        })
-                      )
                     }
                     className="form-input text-xs"
                     placeholder="Item name / general description"
@@ -1778,7 +1771,10 @@ export default function PurchaseOrderEditor() {
                         className="flex items-center justify-between p-2 rounded-lg bg-slate-50 border border-slate-200 text-xs"
                       >
                         <span className="truncate pr-2 font-medium text-slate-700">
-                          {sp.item.description || <em className="text-slate-400">Empty specification</em>}
+                          <FormattedCellText
+                            text={sp.item.description}
+                            fallback={<em className="text-slate-400">Empty specification</em>}
+                          />
                         </span>
                         <button
                           type="button"
@@ -1904,7 +1900,7 @@ export default function PurchaseOrderEditor() {
                   </h3>
                   <p className="text-xs text-slate-500 truncate mt-0.5 font-medium">
                     Item {activeMain ? activeMain.mainIndex + 1 : ""} ·{" "}
-                    {activeMain?.item.description || "Untitled item"}
+                    <FormattedCellText text={activeMain?.item.description} fallback="Untitled item" />
                   </p>
                 </div>
 
@@ -1914,22 +1910,14 @@ export default function PurchaseOrderEditor() {
                     <label className="form-label">Description</label>
 
                   </div>
-                  <textarea
+                  <FormattedTextInput
                     rows={3}
                     value={activeSpec.item.description || ""}
-                    onChange={(e) =>
+                    onChange={(newVal) =>
                       updateItemAt(activeSpec.rawIndex, {
-                        description: e.target.value,
+                        description: newVal,
                         descriptionEdited: true,
                       })
-                    }
-                    onKeyDown={(e) =>
-                      handleTextFormattingKeyDown(e, (newVal) =>
-                        updateItemAt(activeSpec.rawIndex, {
-                          description: newVal,
-                          descriptionEdited: true,
-                        })
-                      )
                     }
                     className="form-input text-xs"
                     placeholder="Enter specification details..."

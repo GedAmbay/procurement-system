@@ -15,6 +15,7 @@ import {
 import { toast } from "sonner";
 import LoaderWave from "@/components/ui/loader-wave";
 import { Button, MoneyInput } from "@/components/ui/design-system";
+import { FormattedCellText } from "@/components/ui/formatted-cell-text";
 import { useSidebar } from "@/components/layout/sidebar-context";
 import {
   toCentavos,
@@ -490,7 +491,7 @@ export default function BidEntryPage() {
                             : "font-semibold text-slate-900"
                       }`}
                     >
-                      {row.description}
+                      <FormattedCellText text={row.description} />
                     </td>
 
                     {/* Quantity */}

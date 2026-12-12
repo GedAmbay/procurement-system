@@ -4,7 +4,8 @@ import CustomSelect from "@/components/ui/custom-select";
 import ConfirmModal from "@/components/ui/confirm-modal";
 import { useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import { ExcelTableGrid } from "@/components/documents/excel-table-grid";
-import { FormattedCellText } from "@/components/ui/formatted-cell-text";
+import { FormattedCellText, stripFormatting } from "@/components/ui/formatted-cell-text";
+import FormattedTextInput from "@/components/ui/formatted-text-input";
 import { handleTextFormattingKeyDown } from "@/lib/format-text-helpers";
 
 import React, { useState, useEffect, useRef, useMemo, Fragment } from "react";
@@ -1349,7 +1350,7 @@ export default function PurchaseRequestEditor() {
                         onClick={() => !isReadOnly && setValue("requestType", "JOB")}
                         disabled={isReadOnly}
                         className={`py-1.5 px-3 text-xs font-semibold rounded-md transition-all flex items-center justify-center ${isJob
-                          ? "bg-indigo-600 text-white shadow-sm"
+                          ? "bg-[#1e2d4a] text-white shadow-sm"
                           : "text-slate-500 hover:text-slate-800"
                           }`}
                       >
@@ -1571,7 +1572,7 @@ export default function PurchaseRequestEditor() {
                       { value: "", label: "-- Custom Item --" },
                       ...items.map((item) => ({
                         value: item.id,
-                        label: item.description,
+                        label: stripFormatting(item.description),
                         sublabel: item.unit ? `${item.unit} · ₱${Number(item.standardCost || 0).toLocaleString()}` : undefined,
                       })),
                     ]}
@@ -1586,15 +1587,10 @@ export default function PurchaseRequestEditor() {
                     <label className="form-label text-xs">Description *</label>
 
                   </div>
-                  <textarea
+                  <FormattedTextInput
                     rows={2}
                     value={activeMain.item.description || ""}
-                    onChange={(e) => updateItemAt(activeMain.rawIndex, { description: e.target.value })}
-                    onKeyDown={(e) =>
-                      handleTextFormattingKeyDown(e, (newVal) =>
-                        updateItemAt(activeMain.rawIndex, { description: newVal })
-                      )
-                    }
+                    onChange={(newVal) => updateItemAt(activeMain.rawIndex, { description: newVal })}
                     className="form-input text-sm"
                     placeholder="Enter item description..."
                     disabled={isReadOnly}
@@ -1688,7 +1684,7 @@ export default function PurchaseRequestEditor() {
                           className="flex items-center justify-between p-2.5 bg-slate-50/80 border border-slate-200/80 rounded-xl text-xs"
                         >
                           <span className="text-slate-800 font-medium truncate pr-2">
-                            {spec.item.description || "(Empty specification)"}
+                            <FormattedCellText text={spec.item.description} fallback="(Empty specification)" />
                           </span>
                           <button
                             type="button"
@@ -1805,7 +1801,8 @@ export default function PurchaseRequestEditor() {
                     SPEC LINE
                   </div>
                   <p className="text-xs font-bold text-slate-800 mt-1 truncate">
-                    Item {activeMain.displayNo} · {activeMain.item.description || "Item"}
+                    Item {activeMain.displayNo} ·{" "}
+                    <FormattedCellText text={activeMain.item.description} fallback="Item" />
                   </p>
                 </div>
 
@@ -1814,15 +1811,10 @@ export default function PurchaseRequestEditor() {
                     <label className="form-label text-xs">Description</label>
 
                   </div>
-                  <textarea
+                  <FormattedTextInput
                     rows={2}
                     value={activeSpec.item.description || ""}
-                    onChange={(e) => updateItemAt(activeSpec.rawIndex, { description: e.target.value })}
-                    onKeyDown={(e) =>
-                      handleTextFormattingKeyDown(e, (newVal) =>
-                        updateItemAt(activeSpec.rawIndex, { description: newVal })
-                      )
-                    }
+                    onChange={(newVal) => updateItemAt(activeSpec.rawIndex, { description: newVal })}
                     className="form-input text-sm"
                     placeholder="Enter specification details..."
                     disabled={isReadOnly}

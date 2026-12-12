@@ -441,7 +441,7 @@ export function AbstractExcelTableGrid({
                   }}
                   className={`${!isReadOnly ? "cursor-cell" : ""} ${
                     selectedCell?.row === idx && selectedCell?.col === 0
-                      ? "outline outline-2 outline-[#1d4ed8] -outline-offset-2 bg-[#1d4ed8]/10 z-20"
+                      ? "outline outline-2 outline-[#1d4ed8] -outline-offset-2 bg-[#1d4ed8]/10 z-20 print:!outline-none print:!bg-transparent"
                       : ""
                   }`}
                 >
@@ -464,7 +464,7 @@ export function AbstractExcelTableGrid({
                   }}
                   className={`${!isReadOnly ? "cursor-cell" : ""} ${
                     selectedCell?.row === idx && selectedCell?.col === 1
-                      ? "outline outline-2 outline-[#1d4ed8] -outline-offset-2 bg-[#1d4ed8]/10 z-20"
+                      ? "outline outline-2 outline-[#1d4ed8] -outline-offset-2 bg-[#1d4ed8]/10 z-20 print:!outline-none print:!bg-transparent"
                       : ""
                   }`}
                 >
@@ -487,7 +487,7 @@ export function AbstractExcelTableGrid({
                   }}
                   className={`${!isReadOnly ? "cursor-cell" : ""} ${
                     selectedCell?.row === idx && selectedCell?.col === 2
-                      ? "outline outline-2 outline-[#1d4ed8] -outline-offset-2 bg-[#1d4ed8]/10 z-20"
+                      ? "outline outline-2 outline-[#1d4ed8] -outline-offset-2 bg-[#1d4ed8]/10 z-20 print:!outline-none print:!bg-transparent"
                       : ""
                   }`}
                 >
@@ -522,7 +522,7 @@ export function AbstractExcelTableGrid({
                         }}
                         className={`${!isReadOnly && !isSpec ? "cursor-cell" : ""} ${
                           isUnitSelected
-                            ? "outline outline-2 outline-[#1d4ed8] -outline-offset-2 bg-[#1d4ed8]/10 z-20"
+                            ? "outline outline-2 outline-[#1d4ed8] -outline-offset-2 bg-[#1d4ed8]/10 z-20 print:!outline-none print:!bg-transparent"
                             : ""
                         }`}
                       >

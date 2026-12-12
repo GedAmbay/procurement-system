@@ -64,20 +64,21 @@ export default function CustomSelect({
   const updateMenuPosition = useCallback(() => {
     if (!triggerRef.current) return;
     const rect = triggerRef.current.getBoundingClientRect();
+    const zoom = parseFloat(window.getComputedStyle(document.body).getPropertyValue("zoom") || "1") || 1;
     const spaceBelow = window.innerHeight - rect.bottom;
-    const openUpward = spaceBelow < 240 && rect.top > spaceBelow;
+    const openUpward = spaceBelow < 240 * zoom && rect.top > spaceBelow;
 
     if (openUpward) {
       setMenuPos({
-        bottom: window.innerHeight - rect.top + 6,
-        left: rect.left,
-        width: Math.max(rect.width, 120),
+        bottom: (window.innerHeight - rect.top) / zoom + 6,
+        left: rect.left / zoom,
+        width: Math.max(rect.width / zoom, 120),
       });
     } else {
       setMenuPos({
-        top: rect.bottom + 6,
-        left: rect.left,
-        width: Math.max(rect.width, 120),
+        top: rect.bottom / zoom + 6,
+        left: rect.left / zoom,
+        width: Math.max(rect.width / zoom, 120),
       });
     }
   }, []);

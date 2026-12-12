@@ -7,6 +7,7 @@ import { ArrowLeft, Loader2, Plus, FileText, CheckCircle2, Clock, Truck, Package
 import Link from "next/link";
 import { formatCurrency } from "@/lib/utils";
 import { toast } from "sonner";
+import { FormattedCellText, stripFormatting } from "@/components/ui/formatted-cell-text";
 
 export default function AcceptancesHub() {
   const params = useParams();
@@ -138,8 +139,8 @@ export default function AcceptancesHub() {
               {itemProgress.map((item: any) => (
                 <div key={item.id}>
                   <div className="flex justify-between items-end mb-1.5">
-                    <span className="text-[12px] font-semibold text-slate-700 line-clamp-1 truncate pr-2" title={item.description}>
-                      {item.description}
+                    <span className="text-[12px] font-semibold text-slate-700 line-clamp-1 truncate pr-2" title={stripFormatting(item.description)}>
+                      <FormattedCellText text={item.description} />
                     </span>
                     <span className="text-[12px] font-bold text-slate-500 whitespace-nowrap">
                       {item.delivered} / {item.quantity} {item.unit}
@@ -226,7 +227,9 @@ export default function AcceptancesHub() {
                               return (
                                 <span key={li.id} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] text-slate-700" style={{ background: "var(--color-page-bg)", boxShadow: "var(--shadow-neu-drop)" }}>
                                   <span className="font-bold">{li.quantityDelivered}x</span>
-                                  <span className="truncate max-w-[120px]">{pItem?.description || "Item"}</span>
+                                  <span className="truncate max-w-[120px]">
+                                    <FormattedCellText text={pItem?.description} fallback="Item" />
+                                  </span>
                                 </span>
                               );
                             })}

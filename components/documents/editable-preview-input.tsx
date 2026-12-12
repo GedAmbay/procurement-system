@@ -39,7 +39,7 @@ export function EditablePreviewInput({
         underline ? "border-b border-black print:border-b print:border-black" : "border border-transparent print:border-transparent"
       } ${
         !disabled
-          ? "cursor-text hover:bg-blue-50/50 hover:border-blue-400 focus:bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-400 focus:shadow-xs"
+          ? "cursor-text hover:bg-blue-50/50 hover:border-blue-400 focus:bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-400 focus:shadow-xs print:!border-transparent print:!bg-transparent print:!ring-0 print:!shadow-none"
           : "cursor-default"
       } print:bg-transparent print:placeholder-transparent ${className}`}
       style={{

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import DataTable from "@/components/ui/data-table";
+import ExpandablePurposeCell from "@/components/ui/expandable-purpose-cell";
 import ModifiedDateCell from "@/components/ui/modified-date-cell";
 import StatusBadge from "@/components/ui/status-badge";
 import { formatCurrency } from "@/lib/utils";
@@ -74,15 +75,7 @@ export default function abstractPage() {
       key: "purpose",
       label: "Purpose",
       align: "left",
-      render: (row: abstract) => (
-        <div style={{
-          fontSize: "0.875rem", color: "#334155",
-          maxWidth: "600px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis",
-          textAlign: "left"
-        }}>
-          {row.rfq.pr.purpose}
-        </div>
-      ),
+      render: (row: abstract) => <ExpandablePurposeCell text={row.rfq.pr.purpose} maxWidth="350px" />,
     },
     {
       key: "awardedSupplier",
@@ -103,7 +96,7 @@ export default function abstractPage() {
           </div>
         );
       },
-      width: "200px",
+      width: "400px",
     },
     {
       key: "status",

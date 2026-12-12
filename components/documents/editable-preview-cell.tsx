@@ -72,7 +72,7 @@ export function EditablePreviewCell({
           placeholder=""
           className={`w-full bg-transparent resize-none overflow-hidden outline-none transition-colors border border-transparent rounded px-1 py-0.5 leading-normal ${
             !isReadOnly
-              ? "cursor-text hover:border-blue-400 hover:bg-blue-50/50 focus:bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-400 focus:shadow-xs"
+              ? "cursor-text hover:border-blue-400 hover:bg-blue-50/50 focus:bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-400 focus:shadow-xs print:!border-transparent print:!bg-transparent print:!ring-0 print:!shadow-none"
               : "cursor-default"
           } ${isSpec ? "pl-6 text-[14px]" : hasSpecs ? "font-bold" : ""} ${cellClassName}`}
           style={{

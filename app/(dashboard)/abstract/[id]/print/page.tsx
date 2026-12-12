@@ -33,6 +33,7 @@ import Link from "next/link";
 import { formatCurrency, LGU_INFO } from "@/lib/utils";
 import { toast } from "sonner";
 import ConfirmModal from "@/components/ui/confirm-modal";
+import { FormattedCellText } from "@/components/ui/formatted-cell-text";
 import {
   AbstractExcelTableGrid,
   AbstractQuotationData,
@@ -976,6 +977,29 @@ export default function AbstractLivePreviewPage() {
                         />
                       </div>
 
+                      {/* BAC Resolution No */}
+                      <div
+                        className="print:break-inside-avoid"
+                        style={{
+                          margin: "10px 24px 10px 24px",
+                          fontSize: "13px",
+                        }}
+                      >
+                        BAC Resolution No:{" "}
+                        <span
+                          style={{
+                            borderBottom: "1px solid #000",
+                            display: "inline-block",
+                            minWidth: "90px",
+                            paddingBottom: "1px",
+                            fontWeight: "700",
+                            textAlign: "center",
+                          }}
+                        >
+                          {bacResNo?.trim() || "\u00A0"}
+                        </span>
+                      </div>
+
                       {/* Certification Paragraph */}
                       <div
                         className="print:break-inside-avoid"
@@ -989,17 +1013,28 @@ export default function AbstractLivePreviewPage() {
                       >
                         We, the undersigned the BAC Chairman, Members and Requisitioning Officer, do hereby certify that the
                         foregoing is the true and correct ABSTRACT OF CANVASS of the Request for Quotation received on{" "}
-                        <span style={{ fontWeight: "700" }}>{fmtDate(dateReceived)}</span> by BAC Secretariat and was opened by
-                        Bids and Awards Committee of Pandan, Antique on{" "}
-                        <span style={{ fontWeight: "700" }}>{fmtDate(dateAwarded)}</span>, at
-                        which time, date and place where{" "}
                         <span style={{ fontWeight: "700", textDecoration: "underline" }}>
+                          &nbsp;{fmtDate(dateReceived)}&nbsp;
+                        </span>{" "}
+                        by BAC Secretariat and was opened by Bids and Awards Committee of Pandan, Antique on{" "}
+                        <span style={{ fontWeight: "700", textDecoration: "underline" }}>
+                          &nbsp;{fmtDate(dateAwarded)}&nbsp;
+                        </span>{" "}
+                        for{" "}
+                        <span style={{ fontWeight: "700", textDecoration: "underline" }}>
+                          {pr?.purpose || "_________________________________"}
+                        </span>{" "}
+                        needed for use in the{" "}
+                        {(reqOfficerOffice || pr?.office?.name || "________________________").replace(/^the\s+/i, "")},
+                        Pandan, Antique. The offer{" "}
+                        <span style={{ fontWeight: "700" }}>
                           {recommendedQuote
                             ? recommendedQuote.supplier?.name?.toUpperCase()
                             : "_________________________________"}
                         </span>{" "}
-                        was recommended for award of the contract as being the lowest quotation
-                        complying with the requirements and specifications.
+                        for items herein and respectively checked and articles/materials are hereby ACCEPTED AND AWARDED
+                        OF PRICE RECOMMENDATION. Recommending approval of the award in favor of the dealer quoted most
+                        advantageous offers indicating in the column above.
                       </div>
 
                       {/* BAC Signatures Section */}
@@ -1651,7 +1686,7 @@ export default function AbstractLivePreviewPage() {
                 {/* Description and Quantity */}
                 <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-1">
                   <p className="text-sm font-bold text-slate-900 leading-snug">
-                    {activeMain.item.description}
+                    <FormattedCellText text={activeMain.item.description} />
                   </p>
                   <p className="text-xs text-slate-500 font-medium">
                     Quantity: {activeMain.item.quantity} {activeMain.item.unit}
@@ -1734,7 +1769,7 @@ export default function AbstractLivePreviewPage() {
                           className="flex items-center justify-between p-2.5 bg-slate-50/80 border border-slate-200/80 rounded-xl text-xs"
                         >
                           <span className="text-slate-800 font-medium truncate pr-2">
-                            {spec.item.description || "(Empty specification)"}
+                            <FormattedCellText text={spec.item.description} fallback="(Empty specification)" />
                           </span>
                           <button
                             type="button"
@@ -1815,13 +1850,14 @@ export default function AbstractLivePreviewPage() {
                     SPEC LINE
                   </div>
                   <p className="text-xs font-bold text-slate-800 mt-1 truncate">
-                    Item {activeMain.displayNo} · {activeMain.item.description || "Item"}
+                    Item {activeMain.displayNo} ·{" "}
+                    <FormattedCellText text={activeMain.item.description} fallback="Item" />
                   </p>
                 </div>
 
                 <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-1">
                   <p className="text-sm text-slate-900 leading-snug">
-                    {activeSpec.item.description}
+                    <FormattedCellText text={activeSpec.item.description} />
                   </p>
                   <p className="text-[11px] text-slate-400 mt-1">
                     Prints under the item. Specification lines have no quotation price.

@@ -405,7 +405,7 @@ export function RfqExcelTableGrid({
               <tr
                 key={idx}
                 className={`group/row h-6 transition-colors ${
-                  !isReadOnly && isRowSelected && selectedCell === null ? "bg-blue-50/70" : ""
+                  !isReadOnly && isRowSelected && selectedCell === null ? "bg-blue-50/70 print:!bg-transparent" : ""
                 }`}
               >
                 {/* Col 0 (Static): Item No */}
@@ -436,7 +436,7 @@ export function RfqExcelTableGrid({
                     !isReadOnly ? "cursor-cell" : ""
                   } ${isSpec ? "" : hasSpecs ? "font-bold" : ""} ${
                     selectedCell?.row === idx && selectedCell?.col === 0
-                      ? "outline outline-2 outline-[#1d4ed8] -outline-offset-2 bg-[#1d4ed8]/10 z-20"
+                      ? "outline outline-2 outline-[#1d4ed8] -outline-offset-2 bg-[#1d4ed8]/10 z-20 print:!outline-none print:!bg-transparent"
                       : ""
                   }`}
                 >
@@ -475,7 +475,7 @@ export function RfqExcelTableGrid({
                     !isReadOnly ? "cursor-cell" : ""
                   } ${
                     selectedCell?.row === idx && selectedCell?.col === 1
-                      ? "outline outline-2 outline-[#1d4ed8] -outline-offset-2 bg-[#1d4ed8]/10 z-20"
+                      ? "outline outline-2 outline-[#1d4ed8] -outline-offset-2 bg-[#1d4ed8]/10 z-20 print:!outline-none print:!bg-transparent"
                       : ""
                   }`}
                 >
@@ -509,7 +509,7 @@ export function RfqExcelTableGrid({
                     !isReadOnly ? "cursor-cell" : ""
                   } ${
                     selectedCell?.row === idx && selectedCell?.col === 2
-                      ? "outline outline-2 outline-[#1d4ed8] -outline-offset-2 bg-[#1d4ed8]/10 z-20"
+                      ? "outline outline-2 outline-[#1d4ed8] -outline-offset-2 bg-[#1d4ed8]/10 z-20 print:!outline-none print:!bg-transparent"
                       : ""
                   }`}
                 >
@@ -565,7 +565,7 @@ export function RfqExcelTableGrid({
                       className={`border-x border-black p-0 leading-tight ${
                         col === 0 ? "text-left px-1.5" : "text-center"
                       } align-top relative ${!isReadOnly ? "cursor-cell" : ""} ${
-                        isSelected ? "outline outline-2 outline-[#1d4ed8] -outline-offset-2 bg-[#1d4ed8]/10 z-20" : ""
+                        isSelected ? "outline outline-2 outline-[#1d4ed8] -outline-offset-2 bg-[#1d4ed8]/10 z-20 print:!outline-none print:!bg-transparent" : ""
                       }`}
                     >
                       {isEditingThis ? (

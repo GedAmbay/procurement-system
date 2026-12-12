@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import DataTable from "@/components/ui/data-table";
+import ExpandablePurposeCell from "@/components/ui/expandable-purpose-cell";
 import ModifiedDateCell from "@/components/ui/modified-date-cell";
 import StatusBadge from "@/components/ui/status-badge";
 import { formatCurrency } from "@/lib/utils";
@@ -99,12 +100,10 @@ export default function PurchaseOrdersPage() {
       key: "purpose",
       label: "Purpose",
       render: (row: PO) => (
-        <div style={{
-          fontSize: "0.875rem", color: "#334155",
-          maxWidth: "600px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis"
-        }}>
-          {row.pr?.purpose || row.abstract?.rfq?.pr?.purpose || "N/A"}
-        </div>
+        <ExpandablePurposeCell
+          text={row.pr?.purpose || row.abstract?.rfq?.pr?.purpose}
+          fallback="N/A"
+        />
       ),
     },
     {
