@@ -117,17 +117,7 @@ function LoginForm() {
               textTransform: "uppercase",
               marginBottom: "0.5rem",
             }}>
-              {LGU_INFO.republic}
-            </div>
-
-            <div style={{
-              color: "#60a5fa",
-              fontSize: "1.25rem",
-              fontWeight: 600,
-              marginBottom: "0.75rem",
-              letterSpacing: "0.02em",
-            }}>
-              {LGU_INFO.province}
+              {LGU_INFO.name}
             </div>
 
             <div style={{
@@ -138,7 +128,7 @@ function LoginForm() {
               letterSpacing: "0.02em",
               textShadow: "0 2px 10px rgba(0,0,0,0.3)",
             }}>
-              {LGU_INFO.name}
+              Bidding and Awards Committee
             </div>
           </div>
         </div>
