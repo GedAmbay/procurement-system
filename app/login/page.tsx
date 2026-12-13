@@ -128,7 +128,7 @@ function LoginForm() {
               letterSpacing: "0.02em",
               textShadow: "0 2px 10px rgba(0,0,0,0.3)",
             }}>
-              Bidding and Awards Committee
+              Bidding and Awards <br />Committee
             </div>
           </div>
         </div>
