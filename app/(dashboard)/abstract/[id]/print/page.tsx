@@ -164,7 +164,10 @@ export default function AbstractLivePreviewPage() {
         if (next[sigId]) {
           next[sigId] = {
             ...next[sigId],
-            annotation: "(ON LEAVE)",
+            annotation:
+              l.leaveType === "ON_TRAVEL" || l.leaveType === "OFFICIAL_BUSINESS"
+                ? "ON TRAVEL"
+                : "ON LEAVE",
           };
           updatedCount++;
         }
@@ -573,14 +576,16 @@ export default function AbstractLivePreviewPage() {
       sig.annotation !== null &&
       sig.annotation !== ""
     ) {
-      return sig.annotation;
+      return String(sig.annotation).replace(/^\((.*)\)$/, "$1");
     }
     if (sig.annotation === "") {
       return null;
     }
-    const onLeave = activeLeavesOnDate.some((l: any) => l.signatoryId === sig.id);
-    if (onLeave) {
-      return "(ON LEAVE)";
+    const leaveRecord = activeLeavesOnDate.find((l: any) => l.signatoryId === sig.id);
+    if (leaveRecord) {
+      return leaveRecord.leaveType === "ON_TRAVEL" || leaveRecord.leaveType === "OFFICIAL_BUSINESS"
+        ? "ON TRAVEL"
+        : "ON LEAVE";
     }
     return null;
   };
@@ -1082,6 +1087,7 @@ export default function AbstractLivePreviewPage() {
                               >
                                 {hasAnySigAnnotation && (
                                   <div
+                                    className="sig-annotation"
                                     style={{
                                       fontWeight: "700",
                                       fontSize: "11px",
@@ -1138,6 +1144,7 @@ export default function AbstractLivePreviewPage() {
                               >
                                 {hasAnySigAnnotation && (
                                   <div
+                                    className="sig-annotation"
                                     style={{
                                       fontWeight: "700",
                                       fontSize: "11px",
@@ -1192,6 +1199,7 @@ export default function AbstractLivePreviewPage() {
                             >
                               {hasAnySigAnnotation && (
                                 <div
+                                  className="sig-annotation"
                                   style={{
                                     fontWeight: "700",
                                     fontSize: "11px",
@@ -1329,9 +1337,6 @@ export default function AbstractLivePreviewPage() {
                       placeholder="e.g. 2026-09-001"
                       className="form-input font-mono font-bold text-sm bg-white"
                     />
-                    <p className="text-[10px] text-slate-400 mt-1">
-                      Leave blank if not yet assigned by custodian.
-                    </p>
                   </div>
 
                   <div>
@@ -1436,24 +1441,6 @@ export default function AbstractLivePreviewPage() {
                     />
                   </div>
 
-                  {/* BAC Verified Leave Card */}
-                  {dateAwarded && activeLeavesOnDate.length > 0 && (
-                    <div className="pt-2 border-t border-slate-100">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="font-semibold text-slate-700 flex items-center gap-1">
-                          <Calendar size={13} className="text-slate-500" />
-                          <span>Attendance: {activeLeavesOnDate.length} on leave</span>
-                        </span>
-                        <button
-                          type="button"
-                          onClick={syncVerifiedLeaves}
-                          className="text-xs font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-1"
-                        >
-                          <RefreshCw size={11} /> Re-sync
-                        </button>
-                      </div>
-                    </div>
-                  )}
                 </div>
 
                 {/* Card 3: REQUISITIONING OFFICER */}
@@ -1498,147 +1485,152 @@ export default function AbstractLivePreviewPage() {
                   </div>
 
                   <div className="flex flex-col gap-2">
-                    {allSignatories
-                      .filter((s: any) => {
-                        if (editingSigId) return s.id === editingSigId;
-                        if (showAllSigs) return s.isActive;
-                        return selectedSigIds.includes(s.id);
-                      })
-                      .map((sig: any) => {
-                        const isSelected = selectedSigIds.includes(sig.id);
-                        const isEditing = editingSigId === sig.id;
-                        const override = sigOverrides[sig.id] || {
-                          name: sig.name,
-                          position: sig.position,
-                          label: getRoleLabel(sig.role),
-                          annotation: undefined,
-                        };
-                        const effectiveAnnotation = getSignatoryAnnotation({
-                          ...sig,
-                          ...override,
-                        });
+                    {!editingSigId && !showAllSigs ? (
+                      <div className="p-3 rounded-xl border border-dashed border-slate-200 bg-slate-50/60 text-center text-xs text-slate-500">
+                        Click a signatory on the document to edit, or click{" "}
+                        <strong className="font-semibold text-slate-700">Manage list</strong>.
+                      </div>
+                    ) : (
+                      allSignatories
+                        .filter((s: any) => {
+                          if (editingSigId) return s.id === editingSigId;
+                          if (showAllSigs) return s.isActive;
+                          return false;
+                        })
+                        .map((sig: any) => {
+                          const isSelected = selectedSigIds.includes(sig.id);
+                          const isEditing = editingSigId === sig.id;
+                          const override = sigOverrides[sig.id] || {
+                            name: sig.name,
+                            position: sig.position,
+                            label: getRoleLabel(sig.role),
+                            annotation: undefined,
+                          };
+                          const effectiveAnnotation = getSignatoryAnnotation({
+                            ...sig,
+                            ...override,
+                          });
 
-                        return (
-                          <div
-                            key={sig.id}
-                            className={`p-2.5 rounded-xl border transition-colors ${isSelected
-                              ? "bg-slate-50/80 border-slate-200"
-                              : "bg-white border-dashed border-slate-200 opacity-60"
-                              }`}
-                          >
-                            <div className="flex items-center gap-2">
-                              {showAllSigs && (
-                                <input
-                                  type="checkbox"
-                                  checked={isSelected}
-                                  disabled={isReadOnly}
-                                  onChange={(e) => {
-                                    setSelectedSigIds((ids) =>
-                                      e.target.checked
-                                        ? [...ids, sig.id]
-                                        : ids.filter((id) => id !== sig.id)
-                                    );
-                                  }}
-                                  className="w-4 h-4 text-blue-600 rounded border-slate-300 focus:ring-blue-500"
-                                />
-                              )}
-                              <div className="flex-1 min-w-0">
-                                <div className="text-xs font-bold text-slate-800 truncate">
-                                  {override.name}
-                                  {effectiveAnnotation && (
-                                    <span className="ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
-                                      {effectiveAnnotation}
-                                    </span>
-                                  )}
+                          return (
+                            <div
+                              key={sig.id}
+                              className={`p-2.5 rounded-xl border transition-colors ${isSelected
+                                ? "bg-slate-50/80 border-slate-200"
+                                : "bg-white border-dashed border-slate-200 opacity-60"
+                                }`}
+                            >
+                              <div className="flex items-center gap-2">
+                                {showAllSigs && (
+                                  <input
+                                    type="checkbox"
+                                    checked={isSelected}
+                                    disabled={isReadOnly}
+                                    onChange={(e) => {
+                                      setSelectedSigIds((ids) =>
+                                        e.target.checked
+                                          ? [...ids, sig.id]
+                                          : ids.filter((id) => id !== sig.id)
+                                      );
+                                    }}
+                                    className="w-4 h-4 text-blue-600 rounded border-slate-300 focus:ring-blue-500"
+                                  />
+                                )}
+                                <div className="flex-1 min-w-0">
+                                  <div className="text-xs font-bold text-slate-800 truncate">
+                                    {override.name}
+                                    {effectiveAnnotation && (
+                                      <span className="ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                                        {effectiveAnnotation}
+                                      </span>
+                                    )}
+                                  </div>
+                                  <div className="text-[11px] text-slate-500 truncate">
+                                    {override.position} · {override.label}
+                                  </div>
                                 </div>
-                                <div className="text-[11px] text-slate-500 truncate">
-                                  {override.position} · {override.label}
-                                </div>
+                                {isSelected && !isReadOnly && (
+                                  <button
+                                    type="button"
+                                    onClick={() => setEditingSigId(isEditing ? null : sig.id)}
+                                    className="text-slate-400 hover:text-slate-600 p-1 rounded"
+                                    title="Edit details"
+                                  >
+                                    <Edit3 size={13} />
+                                  </button>
+                                )}
                               </div>
-                              {isSelected && !isReadOnly && (
-                                <button
-                                  type="button"
-                                  onClick={() => setEditingSigId(isEditing ? null : sig.id)}
-                                  className="text-slate-400 hover:text-slate-600 p-1 rounded"
-                                  title="Edit details"
-                                >
-                                  <Edit3 size={13} />
-                                </button>
+
+                              {isSelected && isEditing && (
+                                <div className="mt-2.5 pt-2 border-t border-slate-200/80 space-y-2">
+                                  <div>
+                                    <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                                      Name
+                                    </label>
+                                    <input
+                                      type="text"
+                                      value={override.name}
+                                      onChange={(e) =>
+                                        setSigOverrides((prev) => ({
+                                          ...prev,
+                                          [sig.id]: {
+                                            ...prev[sig.id],
+                                            name: e.target.value,
+                                          },
+                                        }))
+                                      }
+                                      className="form-input text-xs"
+                                    />
+                                  </div>
+                                  <div>
+                                    <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                                      Position
+                                    </label>
+                                    <input
+                                      type="text"
+                                      value={override.position}
+                                      onChange={(e) =>
+                                        setSigOverrides((prev) => ({
+                                          ...prev,
+                                          [sig.id]: {
+                                            ...prev[sig.id],
+                                            position: e.target.value,
+                                          },
+                                        }))
+                                      }
+                                      className="form-input text-xs"
+                                    />
+                                  </div>
+                                  <div>
+                                    <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                                      Annotation
+                                    </label>
+                                    <select
+                                      value={
+                                        override.annotation !== undefined
+                                          ? String(override.annotation).replace(/^\((.*)\)$/, "$1")
+                                          : effectiveAnnotation || ""
+                                      }
+                                      onChange={(e) =>
+                                        setSigOverrides((prev) => ({
+                                          ...prev,
+                                          [sig.id]: {
+                                            ...prev[sig.id],
+                                            annotation: e.target.value,
+                                          },
+                                        }))
+                                      }
+                                      className="form-input text-xs"
+                                    >
+                                      <option value="">None (Physical Signature)</option>
+                                      <option value="ON LEAVE">ON LEAVE</option>
+                                      <option value="ON TRAVEL">ON TRAVEL</option>
+                                    </select>
+                                  </div>
+                                </div>
                               )}
                             </div>
-
-                            {isSelected && isEditing && (
-                              <div className="mt-2.5 pt-2 border-t border-slate-200/80 space-y-2">
-                                <div>
-                                  <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
-                                    Name
-                                  </label>
-                                  <input
-                                    type="text"
-                                    value={override.name}
-                                    onChange={(e) =>
-                                      setSigOverrides((prev) => ({
-                                        ...prev,
-                                        [sig.id]: {
-                                          ...prev[sig.id],
-                                          name: e.target.value,
-                                        },
-                                      }))
-                                    }
-                                    className="form-input text-xs"
-                                  />
-                                </div>
-                                <div>
-                                  <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
-                                    Position
-                                  </label>
-                                  <input
-                                    type="text"
-                                    value={override.position}
-                                    onChange={(e) =>
-                                      setSigOverrides((prev) => ({
-                                        ...prev,
-                                        [sig.id]: {
-                                          ...prev[sig.id],
-                                          position: e.target.value,
-                                        },
-                                      }))
-                                    }
-                                    className="form-input text-xs"
-                                  />
-                                </div>
-                                <div>
-                                  <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
-                                    Annotation
-                                  </label>
-                                  <select
-                                    value={
-                                      override.annotation !== undefined
-                                        ? override.annotation
-                                        : ""
-                                    }
-                                    onChange={(e) =>
-                                      setSigOverrides((prev) => ({
-                                        ...prev,
-                                        [sig.id]: {
-                                          ...prev[sig.id],
-                                          annotation: e.target.value,
-                                        },
-                                      }))
-                                    }
-                                    className="form-input text-xs"
-                                  >
-                                    <option value="">None (Physical Signature)</option>
-                                    <option value="(ON LEAVE)">(ON LEAVE)</option>
-                                    <option value="(EXCUSED)">(EXCUSED)</option>
-                                    <option value="(OFFICIAL BUSINESS)">(OFFICIAL BUSINESS)</option>
-                                  </select>
-                                </div>
-                              </div>
-                            )}
-                          </div>
-                        );
-                      })}
+                          );
+                        }))}
                   </div>
                 </div>
               </div>
@@ -1876,9 +1868,6 @@ export default function AbstractLivePreviewPage() {
                 <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-1">
                   <p className="text-sm text-slate-900 leading-snug">
                     <FormattedCellText text={activeSpec.item.description} />
-                  </p>
-                  <p className="text-[11px] text-slate-400 mt-1">
-                    Prints under the item. Specification lines have no quotation price.
                   </p>
                 </div>
               </div>

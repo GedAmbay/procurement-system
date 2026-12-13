@@ -346,20 +346,20 @@ export function AcceptanceExcelTableGrid({
     >
       <table className="w-full border-collapse border-t-2 border-b-2 border-black flex-1 table-fixed text-[13.5px]">
         <thead>
-          <tr className="border-b-2 border-black h-7 text-[13.5px]">
+          <tr className="border-b-2 border-black text-[13.5px]">
             <th
-              className="border-r-2 border-black font-bold text-center whitespace-nowrap px-1"
-              style={{ width: "17%" }}
+              className="border-r-2 border-black font-bold text-center leading-tight"
+              style={{ width: "15%" }}
             >
-              Stock/ Property No.
+              Stock/Property No.
             </th>
-            <th className="border-r-2 border-black font-bold text-center" style={{ width: "48%" }}>
+            <th className="border-r-2 border-black font-bold text-center " style={{ width: "40%" }}>
               Description
             </th>
-            <th className="border-r-2 border-black font-bold text-center" style={{ width: "17.5%" }}>
+            <th className="border-r-2 border-black font-bold text-center " style={{ width: "12%" }}>
               Unit
             </th>
-            <th className="font-bold text-center" style={{ width: "17.5%" }}>
+            <th className="font-bold text-center " style={{ width: "14%" }}>
               Quantity
             </th>
           </tr>
@@ -384,27 +384,20 @@ export function AcceptanceExcelTableGrid({
 
             const isRowSelected = selectedCell?.row === idx || activeItemIndex === idx;
 
-            // In print mode, hide zero-delivered items unless it's a spec under a delivered item
-            const isZeroDelivered = !isSpec && item.quantityDelivered === 0;
-
             return (
               <tr
                 key={idx}
-                className={`group/row transition-colors h-[21px] ${
-                  isZeroDelivered ? "print:hidden" : ""
-                } ${!isReadOnly && isRowSelected && selectedCell === null ? "bg-blue-50/70 print:!bg-transparent" : ""}`}
+                className={`group/row transition-colors h-[21px] ${!isReadOnly && isRowSelected && selectedCell === null ? "bg-blue-50/70 print:!bg-transparent" : ""}`}
               >
                 {/* Col 0 (Editable Col 0): Stock/Property No */}
                 <td
                   onClick={() => handleCellClick(idx, 0)}
                   onDoubleClick={() => handleCellDoubleClick(idx, 0)}
-                  className={`border-r-2 border-black border-b text-center align-top leading-normal relative ${
-                    !isReadOnly ? "cursor-cell" : ""
-                  } ${
-                    selectedCell?.row === idx && selectedCell?.col === 0
+                  className={`border-r-2 border-black border-b text-center align-top leading-normal relative ${!isReadOnly ? "cursor-cell" : ""
+                    } ${selectedCell?.row === idx && selectedCell?.col === 0
                       ? "outline outline-2 outline-[#1d4ed8] -outline-offset-2 bg-[#1d4ed8]/10 z-20 print:!outline-none print:!bg-transparent"
                       : ""
-                  }`}
+                    }`}
                   style={{ borderBottomStyle: "dashed" }}
                 >
                   {isEditing && selectedCell?.row === idx && selectedCell?.col === 0 ? (
@@ -433,13 +426,11 @@ export function AcceptanceExcelTableGrid({
                 <td
                   onClick={() => handleCellClick(idx, 1)}
                   onDoubleClick={() => handleCellDoubleClick(idx, 1)}
-                  className={`border-r-2 border-black border-b px-2 align-top leading-normal relative ${
-                    !isReadOnly ? "cursor-cell" : ""
-                  } ${isSpec ? "" : hasSpecs ? "font-bold" : ""} ${
-                    selectedCell?.row === idx && selectedCell?.col === 1
+                  className={`border-r-2 border-black border-b px-2 align-top leading-normal relative ${!isReadOnly ? "cursor-cell" : ""
+                    } ${isSpec ? "" : hasSpecs ? "font-bold" : ""} ${selectedCell?.row === idx && selectedCell?.col === 1
                       ? "outline outline-2 outline-[#1d4ed8] -outline-offset-2 bg-[#1d4ed8]/10 z-20 print:!outline-none print:!bg-transparent"
                       : ""
-                  }`}
+                    }`}
                   style={{ borderBottomStyle: "dashed" }}
                 >
                   {isEditing && selectedCell?.row === idx && selectedCell?.col === 1 ? (
@@ -473,13 +464,11 @@ export function AcceptanceExcelTableGrid({
                 <td
                   onClick={() => handleCellClick(idx, 2)}
                   onDoubleClick={() => handleCellDoubleClick(idx, 2)}
-                  className={`border-r-2 border-black border-b text-center align-top leading-normal relative ${
-                    !isReadOnly ? "cursor-cell" : ""
-                  } ${
-                    selectedCell?.row === idx && selectedCell?.col === 2
+                  className={`border-r-2 border-black border-b text-center align-top leading-normal relative ${!isReadOnly ? "cursor-cell" : ""
+                    } ${selectedCell?.row === idx && selectedCell?.col === 2
                       ? "outline outline-2 outline-[#1d4ed8] -outline-offset-2 bg-[#1d4ed8]/10 z-20 print:!outline-none print:!bg-transparent"
                       : ""
-                  }`}
+                    }`}
                   style={{ borderBottomStyle: "dashed" }}
                 >
                   {isEditing && selectedCell?.row === idx && selectedCell?.col === 2 ? (
@@ -508,13 +497,11 @@ export function AcceptanceExcelTableGrid({
                 <td
                   onClick={() => handleCellClick(idx, 3)}
                   onDoubleClick={() => handleCellDoubleClick(idx, 3)}
-                  className={`border-b border-black text-center align-top leading-normal relative ${
-                    !isReadOnly ? "cursor-cell" : ""
-                  } ${
-                    selectedCell?.row === idx && selectedCell?.col === 3
+                  className={`border-b border-black text-center align-top leading-normal relative ${!isReadOnly ? "cursor-cell" : ""
+                    } ${selectedCell?.row === idx && selectedCell?.col === 3
                       ? "outline outline-2 outline-[#1d4ed8] -outline-offset-2 bg-[#1d4ed8]/10 z-20 print:!outline-none print:!bg-transparent"
                       : ""
-                  }`}
+                    }`}
                   style={{ borderBottomStyle: "dashed" }}
                 >
                   {isEditing && selectedCell?.row === idx && selectedCell?.col === 3 ? (
@@ -530,7 +517,7 @@ export function AcceptanceExcelTableGrid({
                       className="w-full h-full text-center bg-white border-0 outline-none p-0 m-0 leading-tight font-['Times_New_Roman',_Times,_serif] text-[14px] font-bold"
                     />
                   ) : (
-                    <span>{isSpec ? "" : item.quantityDelivered}</span>
+                    <span>{isSpec ? "" : item.poQuantity}</span>
                   )}
 
                   {selectedCell?.row === idx && selectedCell?.col === 3 && !isEditing && (
@@ -546,10 +533,7 @@ export function AcceptanceExcelTableGrid({
 
           {/* Empty rows filler */}
           {Array.from({
-            length: Math.max(
-              0,
-              targetRows - (safeItems.filter((i) => i.quantityDelivered > 0 || !i.poQuantity).length || 0)
-            ),
+            length: Math.max(0, targetRows - safeItems.length),
           }).map((_, i) => (
             <tr key={`empty-${i}`} className="h-[21px]">
               <td

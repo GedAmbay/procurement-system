@@ -32,6 +32,7 @@ export interface ProcurementFolderData extends ProcurementDoc {
   purpose: string;
   fiscalYear: number;
   requestType: string;
+  lastModifiedBy?: string | null;
   officeId?: string | null;
   office?: { id: string; name: string } | null;
   fundSource?: { id: string; name: string } | null;

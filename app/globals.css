@@ -956,6 +956,10 @@
   * {
     color: black !important;
   }
+
+  .sig-annotation {
+    color: #bdc1c6 !important;
+  }
 }
 
 /* ─── Loader Wave (neumorphic press wave) ──────────────────────────────────── */

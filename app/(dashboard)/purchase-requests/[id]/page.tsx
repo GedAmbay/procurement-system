@@ -1382,9 +1382,6 @@ export default function PurchaseRequestEditor() {
                       placeholder="e.g. 26-01-001"
                       className="form-input font-mono font-bold text-sm bg-white"
                     />
-                    <p className="text-[10px] text-slate-400 mt-1">
-                      Leave blank if not yet assigned by custodian.
-                    </p>
                   </div>
 
                   <div className="flex items-center gap-2 pt-1 border-t border-slate-100">
@@ -1819,9 +1816,6 @@ export default function PurchaseRequestEditor() {
                     placeholder="Enter specification details..."
                     disabled={isReadOnly}
                   />
-                  <p className="text-[11px] text-slate-400 mt-1">
-                    Prints under the item. Spec lines have no price or quantity.
-                  </p>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2 pt-1">

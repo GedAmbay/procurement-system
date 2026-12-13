@@ -113,15 +113,21 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
       await Promise.all(updatePromises);
     }
 
+    const parseOptionalDate = (val: unknown): Date | null => {
+      if (!val || typeof val !== "string" || !val.trim()) return null;
+      const d = new Date(val);
+      return isNaN(d.getTime()) ? null : d;
+    };
+
     // Update main acceptance record
     const updatedAcceptance = await prisma.acceptance.update({
       where: { id },
       data: {
         ...(airNumberToSave !== undefined ? { airNumber: airNumberToSave } : {}),
         invoiceNumber,
-        invoiceDate: invoiceDate ? new Date(invoiceDate) : null,
-        dateReceived: dateReceived ? new Date(dateReceived) : null,
-        dateInspected: dateInspected ? new Date(dateInspected) : null,
+        invoiceDate: parseOptionalDate(invoiceDate),
+        dateReceived: parseOptionalDate(dateReceived),
+        dateInspected: parseOptionalDate(dateInspected),
         status: status || undefined,
       },
       include: {

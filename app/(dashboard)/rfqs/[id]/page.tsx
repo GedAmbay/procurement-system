@@ -1188,9 +1188,6 @@ export default function RfqLivePreviewPage() {
                       placeholder="e.g. 26-01-001"
                       className="form-input font-mono font-bold text-sm bg-white"
                     />
-                    <p className="text-[10px] text-slate-400 mt-1">
-                      Leave blank if not yet assigned by custodian. Can be updated at any time.
-                    </p>
                   </div>
 
                   {/* Show/Hide Document Number on Document Toggle */}
@@ -1651,9 +1648,6 @@ export default function RfqLivePreviewPage() {
                     placeholder="Enter specification details..."
                     disabled={isReadOnly}
                   />
-                  <p className="text-[11px] text-slate-400 mt-1">
-                    Prints under the item. Spec lines have no price or quantity.
-                  </p>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2 pt-1">

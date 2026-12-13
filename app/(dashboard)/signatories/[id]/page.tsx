@@ -235,7 +235,7 @@ export default function SignatoryDetailPage() {
     fetch("/api/offices")
       .then((r) => r.json())
       .then((d) => (Array.isArray(d) ? setOffices(d) : setOffices([])))
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
   const year = monthDate.getFullYear();
@@ -374,10 +374,10 @@ export default function SignatoryDetailPage() {
         leaveType === "OB"
           ? "OFFICIAL_BUSINESS"
           : leaveType === "ON_TRAVEL"
-          ? "ON_TRAVEL"
-          : leaveType === "ABSENT"
-          ? "ABSENT"
-          : "VACATION";
+            ? "ON_TRAVEL"
+            : leaveType === "ABSENT"
+              ? "ABSENT"
+              : "VACATION";
       const res = await fetch("/api/bac/leave", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -391,10 +391,10 @@ export default function SignatoryDetailPage() {
             leaveType === "OB"
               ? "Official Business"
               : leaveType === "ON_TRAVEL"
-              ? "On Travel"
-              : leaveType === "ABSENT"
-              ? "Absent"
-              : "On Leave",
+                ? "On Travel"
+                : leaveType === "ABSENT"
+                  ? "Absent"
+                  : "On Leave",
         }),
       });
       if (!res.ok) throw new Error("Failed to save leave");
@@ -637,11 +637,10 @@ export default function SignatoryDetailPage() {
                       setLeaveStartDate(cell.dateStr);
                       setLeaveEndDate(cell.dateStr);
                     }}
-                    className={`min-h-[92px] cursor-pointer border-r border-b border-slate-100 p-1.5 transition-colors flex flex-col justify-between ${
-                      cell.isCurrentMonth
+                    className={`min-h-[92px] cursor-pointer border-r border-b border-slate-100 p-1.5 transition-colors flex flex-col justify-between ${cell.isCurrentMonth
                         ? "bg-white hover:bg-slate-50/80"
                         : "bg-slate-50/40 text-slate-400"
-                    } ${isSelected ? "bg-blue-50/30 ring-2 ring-blue-500/40" : ""}`}
+                      } ${isSelected ? "bg-blue-50/30 ring-2 ring-blue-500/40" : ""}`}
                   >
                     <div className="flex items-center justify-between">
                       {cell.isToday ? (
@@ -650,9 +649,8 @@ export default function SignatoryDetailPage() {
                         </span>
                       ) : (
                         <span
-                          className={`pl-1 text-xs font-semibold ${
-                            cell.isCurrentMonth ? "text-slate-700" : "text-slate-400"
-                          }`}
+                          className={`pl-1 text-xs font-semibold ${cell.isCurrentMonth ? "text-slate-700" : "text-slate-400"
+                            }`}
                         >
                           {cell.date.getDate()}
                         </span>
@@ -662,19 +660,18 @@ export default function SignatoryDetailPage() {
                     <div className="mt-1 space-y-1 overflow-hidden">
                       {statusInfo && (
                         <div
-                          className={`truncate rounded px-1.5 py-0.5 text-[10px] font-bold ${
-                            statusInfo.kind === "PRESENT"
+                          className={`truncate rounded px-1.5 py-0.5 text-[10px] font-bold ${statusInfo.kind === "PRESENT"
                               ? "bg-emerald-100 text-emerald-800"
                               : statusInfo.kind === "OB"
-                              ? "bg-blue-100 text-blue-800"
-                              : statusInfo.kind === "ON_TRAVEL"
-                              ? "bg-cyan-100 text-cyan-900"
-                              : statusInfo.kind === "ABSENT"
-                              ? "bg-rose-100 text-rose-800"
-                              : statusInfo.kind === "EXCUSED"
-                              ? "bg-slate-200 text-slate-700"
-                              : "bg-amber-100 text-amber-900"
-                          }`}
+                                ? "bg-blue-100 text-blue-800"
+                                : statusInfo.kind === "ON_TRAVEL"
+                                  ? "bg-cyan-100 text-cyan-900"
+                                  : statusInfo.kind === "ABSENT"
+                                    ? "bg-rose-100 text-rose-800"
+                                    : statusInfo.kind === "EXCUSED"
+                                      ? "bg-slate-200 text-slate-700"
+                                      : "bg-amber-100 text-amber-900"
+                            }`}
                         >
                           {statusInfo.label}
                         </div>
@@ -727,15 +724,14 @@ export default function SignatoryDetailPage() {
                         <tr key={l.id} className="hover:bg-slate-50/70">
                           <td className="px-3 py-2.5">
                             <span
-                              className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-                                isOB
+                              className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${isOB
                                   ? "bg-blue-100 text-blue-700"
                                   : isOnTravel
-                                  ? "bg-cyan-100 text-cyan-800"
-                                  : isAbsent
-                                  ? "bg-rose-100 text-rose-700"
-                                  : "bg-amber-100 text-amber-800"
-                              }`}
+                                    ? "bg-cyan-100 text-cyan-800"
+                                    : isAbsent
+                                      ? "bg-rose-100 text-rose-700"
+                                      : "bg-amber-100 text-amber-800"
+                                }`}
                             >
                               {isOB ? "OB" : isOnTravel ? "On Travel" : isAbsent ? "Absent" : "On Leave"}
                             </span>
@@ -852,20 +848,19 @@ export default function SignatoryDetailPage() {
                       key={t}
                       type="button"
                       onClick={() => setLeaveType(t)}
-                      className={`flex items-center justify-center gap-1 rounded-xl border py-2 text-xs font-semibold cursor-pointer ${
-                        leaveType === t
+                      className={`flex items-center justify-center gap-1 rounded-xl border py-2 text-xs font-semibold cursor-pointer ${leaveType === t
                           ? "border-blue-500 bg-blue-50 text-blue-700"
                           : "border-slate-200 bg-white text-slate-600"
-                      }`}
+                        }`}
                     >
                       {leaveType === t && <Check size={12} />}
                       {t === "ON_LEAVE"
                         ? "On Leave"
                         : t === "OB"
-                        ? "OB"
-                        : t === "ON_TRAVEL"
-                        ? "On Travel"
-                        : "Absent"}
+                          ? "OB"
+                          : t === "ON_TRAVEL"
+                            ? "On Travel"
+                            : "Absent"}
                     </button>
                   ))}
                 </div>
@@ -913,7 +908,7 @@ export default function SignatoryDetailPage() {
                   disabled={savingAction}
                   className="w-full rounded-xl bg-blue-600 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-blue-700 cursor-pointer disabled:opacity-50"
                 >
-                  Save Leave / OB Record
+                  Save
                 </button>
               </form>
             </div>

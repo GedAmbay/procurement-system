@@ -400,9 +400,9 @@ export function PoExcelTableGrid({
     >
       <table className="w-full border-collapse border-t-[2px] border-black table-fixed text-[14px]">
         <colgroup>
-          <col style={{ width: "10%" }} />
+          <col style={{ width: "11%" }} />
           <col style={{ width: "8%" }} />
-          <col style={{ width: "44%" }} />
+          <col style={{ width: "45%" }} />
           <col style={{ width: "10%" }} />
           <col style={{ width: "14%" }} />
           <col style={{ width: "14%" }} />
@@ -464,21 +464,18 @@ export function PoExcelTableGrid({
             return (
               <tr
                 key={idx}
-                className={`group/row transition-colors ${
-                  !isReadOnly && isRowSelected && selectedCell === null ? "bg-blue-50/70" : ""
-                }`}
+                className={`group/row transition-colors ${!isReadOnly && isRowSelected && selectedCell === null ? "bg-blue-50/70" : ""
+                  }`}
               >
                 {/* Col 0 (Editable Col 0): Property / Stock No */}
                 <td
                   onClick={() => handleCellClick(idx, 0)}
                   onDoubleClick={() => handleCellDoubleClick(idx, 0)}
-                  className={`border-r border-black p-0 text-center align-top leading-normal relative ${
-                    !isReadOnly ? "cursor-cell" : ""
-                  } ${
-                    selectedCell?.row === idx && selectedCell?.col === 0
+                  className={`border-r border-black p-0 text-center align-top leading-normal relative ${!isReadOnly ? "cursor-cell" : ""
+                    } ${selectedCell?.row === idx && selectedCell?.col === 0
                       ? "outline outline-2 outline-[#1d4ed8] -outline-offset-2 bg-[#1d4ed8]/10 z-20 print:!outline-none print:!bg-transparent"
                       : ""
-                  }`}
+                    }`}
                 >
                   {!isReadOnly && onStartInsert && (
                     <div className="absolute top-1/2 left-[-26px] -translate-y-1/2 opacity-0 group-hover/row:opacity-100 transition-opacity no-print z-30 flex items-center">
@@ -522,13 +519,11 @@ export function PoExcelTableGrid({
                 <td
                   onClick={() => handleCellClick(idx, 1)}
                   onDoubleClick={() => handleCellDoubleClick(idx, 1)}
-                  className={`border-r border-black p-0 text-center align-top leading-normal relative ${
-                    !isReadOnly ? "cursor-cell" : ""
-                  } ${
-                    selectedCell?.row === idx && selectedCell?.col === 1
+                  className={`border-r border-black p-0 text-center align-top leading-normal relative ${!isReadOnly ? "cursor-cell" : ""
+                    } ${selectedCell?.row === idx && selectedCell?.col === 1
                       ? "outline outline-2 outline-[#1d4ed8] -outline-offset-2 bg-[#1d4ed8]/10 z-20 print:!outline-none print:!bg-transparent"
                       : ""
-                  }`}
+                    }`}
                 >
                   {isEditing && selectedCell?.row === idx && selectedCell?.col === 1 ? (
                     <input
@@ -556,13 +551,11 @@ export function PoExcelTableGrid({
                 <td
                   onClick={() => handleCellClick(idx, 2)}
                   onDoubleClick={() => handleCellDoubleClick(idx, 2)}
-                  className={`border-r border-black p-0 px-1.5 align-top leading-normal relative ${
-                    !isReadOnly ? "cursor-cell" : ""
-                  } ${isSpec ? "" : hasSpecs ? "font-bold" : ""} ${
-                    selectedCell?.row === idx && selectedCell?.col === 2
+                  className={`border-r border-black p-0 px-1.5 align-top leading-normal relative ${!isReadOnly ? "cursor-cell" : ""
+                    } ${isSpec ? "" : hasSpecs ? "font-bold" : ""} ${selectedCell?.row === idx && selectedCell?.col === 2
                       ? "outline outline-2 outline-[#1d4ed8] -outline-offset-2 bg-[#1d4ed8]/10 z-20 print:!outline-none print:!bg-transparent"
                       : ""
-                  }`}
+                    }`}
                 >
                   {isEditing && selectedCell?.row === idx && selectedCell?.col === 2 ? (
                     <textarea
@@ -595,13 +588,11 @@ export function PoExcelTableGrid({
                 <td
                   onClick={() => handleCellClick(idx, 3)}
                   onDoubleClick={() => handleCellDoubleClick(idx, 3)}
-                  className={`border-r border-black p-0 text-center align-top leading-normal relative ${
-                    !isReadOnly ? "cursor-cell" : ""
-                  } ${
-                    selectedCell?.row === idx && selectedCell?.col === 3
+                  className={`border-r border-black p-0 text-center align-top leading-normal relative ${!isReadOnly ? "cursor-cell" : ""
+                    } ${selectedCell?.row === idx && selectedCell?.col === 3
                       ? "outline outline-2 outline-[#1d4ed8] -outline-offset-2 bg-[#1d4ed8]/10 z-20 print:!outline-none print:!bg-transparent"
                       : ""
-                  }`}
+                    }`}
                 >
                   {isEditing && selectedCell?.row === idx && selectedCell?.col === 3 ? (
                     <input
@@ -629,13 +620,11 @@ export function PoExcelTableGrid({
                 <td
                   onClick={() => handleCellClick(idx, 4)}
                   onDoubleClick={() => handleCellDoubleClick(idx, 4)}
-                  className={`border-r border-black p-0 px-2 text-right align-top leading-normal relative ${
-                    !isReadOnly ? "cursor-cell" : ""
-                  } ${
-                    selectedCell?.row === idx && selectedCell?.col === 4
+                  className={`border-r border-black p-0 px-2 text-right align-top leading-normal relative ${!isReadOnly ? "cursor-cell" : ""
+                    } ${selectedCell?.row === idx && selectedCell?.col === 4
                       ? "outline outline-2 outline-[#1d4ed8] -outline-offset-2 bg-[#1d4ed8]/10 z-20 print:!outline-none print:!bg-transparent"
                       : ""
-                  }`}
+                    }`}
                 >
                   {isEditing && selectedCell?.row === idx && selectedCell?.col === 4 ? (
                     <input
@@ -680,11 +669,9 @@ export function PoExcelTableGrid({
                       key={col}
                       onClick={() => handleCellClick(emptyRowIdx, col as EditableCol)}
                       onDoubleClick={() => handleCellDoubleClick(emptyRowIdx, col as EditableCol)}
-                      className={`border-r border-black p-0 leading-tight align-top relative ${
-                        col === 2 ? "text-left px-1.5" : col === 4 ? "text-right px-2" : "text-center"
-                      } ${!isReadOnly ? "cursor-cell" : ""} ${
-                        isSelected ? "outline outline-2 outline-[#1d4ed8] -outline-offset-2 bg-[#1d4ed8]/10 z-20 print:!outline-none print:!bg-transparent" : ""
-                      }`}
+                      className={`border-r border-black p-0 leading-tight align-top relative ${col === 2 ? "text-left px-1.5" : col === 4 ? "text-right px-2" : "text-center"
+                        } ${!isReadOnly ? "cursor-cell" : ""} ${isSelected ? "outline outline-2 outline-[#1d4ed8] -outline-offset-2 bg-[#1d4ed8]/10 z-20 print:!outline-none print:!bg-transparent" : ""
+                        }`}
                     >
                       {isEditingThis ? (
                         col === 2 ? (
@@ -706,9 +693,8 @@ export function PoExcelTableGrid({
                             onChange={(e) => setEditValue(e.target.value)}
                             onKeyDown={handleInputKeyDown}
                             onBlur={handleInputBlur}
-                            className={`w-full h-full bg-white border-0 outline-none p-0 m-0 leading-tight font-['Times_New_Roman',_Times,_serif] text-[14px] ${
-                              col === 4 ? "text-right" : "text-center"
-                            }`}
+                            className={`w-full h-full bg-white border-0 outline-none p-0 m-0 leading-tight font-['Times_New_Roman',_Times,_serif] text-[14px] ${col === 4 ? "text-right" : "text-center"
+                              }`}
                           />
                         )
                       ) : null}

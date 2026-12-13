@@ -346,6 +346,7 @@ model PurchaseOrder {
   updatedAt       DateTime           @updatedAt
   lineItems       PoLineItem[]
   acceptances     Acceptance[]
+  deliveries      Delivery[]
   supplier        Supplier?          @relation(fields: [supplierId], references: [id])
   abstract        AbstractOfCanvass? @relation(fields: [abstractId], references: [id])
   pr              PurchaseRequest?   @relation(fields: [prId], references: [id])
@@ -371,6 +372,7 @@ model PoLineItem {
   descriptionEdited Boolean             @default(false)
   po              PurchaseOrder        @relation(fields: [poId], references: [id], onDelete: Cascade)
   acceptanceItems AcceptanceLineItem[]
+  deliveryItems   DeliveryItem[]
 
   @@index([poId])
   @@map("po_line_items")
@@ -429,6 +431,34 @@ model AcceptanceLineItem {
   @@index([acceptanceId])
   @@index([poLineItemId])
   @@map("acceptance_line_items")
+}
+
+model Delivery {
+  id           String         @id @default(cuid())
+  poId         String
+  deliveryDate DateTime
+  drNo         String?
+  receivedBy   String?
+  remarks      String?
+  createdAt    DateTime       @default(now())
+  po           PurchaseOrder  @relation(fields: [poId], references: [id], onDelete: Cascade)
+  items        DeliveryItem[]
+
+  @@index([poId, deliveryDate])
+  @@map("deliveries")
+}
+
+model DeliveryItem {
+  id           String     @id @default(cuid())
+  deliveryId   String
+  poLineItemId String
+  qty          Float
+  delivery     Delivery   @relation(fields: [deliveryId], references: [id], onDelete: Cascade)
+  poLineItem   PoLineItem @relation(fields: [poLineItemId], references: [id], onDelete: Cascade)
+
+  @@index([poLineItemId])
+  @@index([deliveryId])
+  @@map("delivery_items")
 }
 
 model CalendarEvent {

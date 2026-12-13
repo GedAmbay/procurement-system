@@ -1010,7 +1010,7 @@ export default function PurchaseOrderEditor() {
                   className="print:!transform-none print:!w-full print:!max-w-none print:!min-w-0 print:!m-0 print:!p-0 print:!mb-0"
                 >
                   <div
-                    className="print-area text-black shadow-xl text-[14px] leading-tight print:shadow-none print:!w-full print:!max-w-none print:!min-w-0 print:!m-0 print:!p-0 print:!min-h-0 [&_td]:!font-['Times_New_Roman',_Times,_serif] [&_td]:!text-[14px] [&_th]:!font-['Times_New_Roman',_Times,_serif] [&_th]:!text-[14px] [&_th]:!text-black [&_th]:!normal-case [&_th]:!tracking-normal [&_th]:!font-bold w-[830px] min-h-[1123px] bg-white p-10"
+                    className="print-area text-black shadow-xl text-[14px] leading-tight print:shadow-none print:!w-full print:!max-w-none print:!min-w-0 print:!m-0 print:!p-0 print:!min-h-0 [&_td]:!font-['Times_New_Roman',_Times,_serif] [&_td]:!text-[14px] [&_th]:!font-['Times_New_Roman',_Times,_serif] [&_th]:!text-[14px] [&_th]:!text-black [&_th]:!normal-case [&_th]:!tracking-normal [&_th]:!font-bold w-[900px] min-h-[1123px] bg-white p-10"
                     style={{ fontFamily: "'Times New Roman', Times, serif" }}
                   >
                     <div className="border-[3px] border-black">
@@ -1028,7 +1028,7 @@ export default function PurchaseOrderEditor() {
 
                       <div
                         className="border-t-[2px] border-black grid text-[15px]"
-                        style={{ gridTemplateColumns: "10% 8% 44% 10% 14% 14%" }}
+                        style={{ gridTemplateColumns: "11% 8% 43.8% 10% 14% 14%" }}
                       >
                         <div className="col-span-3 border-r-[2px] border-black p-0 px-1 flex flex-col justify-between">
                           {/* Row 1: Supplier */}
@@ -1122,7 +1122,7 @@ export default function PurchaseOrderEditor() {
 
                       <div
                         className="border-t-[2px] border-black grid text-[15px]"
-                        style={{ gridTemplateColumns: "10% 8% 44% 10% 14% 14%" }}
+                        style={{ gridTemplateColumns: "11% 8% 43.8% 10% 14% 14%" }}
                       >
                         <div className="col-span-3 border-r-[2px] border-black">
                           <div className="flex items-center border-b border-black p-0 px-1">
@@ -1236,7 +1236,7 @@ export default function PurchaseOrderEditor() {
 
                         <div
                           className="grid pb-2"
-                          style={{ gridTemplateColumns: "10% 8% 44% 10% 14% 14%" }}
+                          style={{ gridTemplateColumns: "11% 8% 43.8% 10% 14% 14%" }}
                         >
                           <div className="col-span-3 pl-4 pr-2">
                             <div className="mb-8">Conforme:</div>
@@ -1378,9 +1378,6 @@ export default function PurchaseOrderEditor() {
                       placeholder="e.g. 26-01-001"
                       className="form-input font-mono font-bold text-sm bg-white"
                     />
-                    <p className="text-[10px] text-slate-500 mt-1">
-                      Leave blank if not yet assigned by custodian. Can be updated at any time.
-                    </p>
                   </div>
 
                   {/* Show/Hide Document Number on Document Toggle */}
@@ -1923,9 +1920,6 @@ export default function PurchaseOrderEditor() {
                     placeholder="Enter specification details..."
                     disabled={isReadOnly}
                   />
-                  <p className="text-[11px] text-slate-400 mt-1">
-                    Prints under the item. Spec lines have no price or quantity.
-                  </p>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2 pt-1">

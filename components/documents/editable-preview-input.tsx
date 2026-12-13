@@ -35,11 +35,11 @@ export function EditablePreviewInput({
       placeholder=""
       onChange={(e) => onChange(e.target.value)}
       onKeyDown={onKeyDown}
-      className={`bg-transparent outline-none transition-colors px-1 py-0.5 rounded-[2px] ${alignClass} ${
-        underline ? "border-b border-black print:border-b print:border-black" : "border border-transparent print:border-transparent"
+      className={`min-w-0 bg-transparent outline-none transition-colors px-1 py-0.5 rounded-[2px] print:rounded-none ${alignClass} ${
+        underline ? "border-b border-black print:!border-b print:!border-black" : "border border-transparent print:!border-transparent"
       } ${
         !disabled
-          ? "cursor-text hover:bg-blue-50/50 hover:border-blue-400 focus:bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-400 focus:shadow-xs print:!border-transparent print:!bg-transparent print:!ring-0 print:!shadow-none"
+          ? "cursor-text hover:bg-blue-50/50 hover:border-blue-400 focus:bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-400 focus:shadow-xs print:!bg-transparent print:!ring-0 print:!shadow-none"
           : "cursor-default"
       } print:bg-transparent print:placeholder-transparent ${className}`}
       style={{

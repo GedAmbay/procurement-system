@@ -21,16 +21,57 @@ import {
   Package,
   ChevronLeft,
   ChevronRight,
+  Users,
 } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { formatCurrency } from "@/lib/utils";
 import ConfirmModal from "@/components/ui/confirm-modal";
 import { FormattedCellText } from "@/components/ui/formatted-cell-text";
+import { EditablePreviewInput } from "@/components/documents/editable-preview-input";
 import {
   AcceptanceExcelTableGrid,
   AcceptanceLineItemData,
 } from "@/components/documents/acceptance-excel-table-grid";
+
+const ACCEPTANCE_SIGNATORIES = [
+  {
+    id: "accept_req_officer",
+    name: "HON. TOMAS U. ESTOPEREZ JR.",
+    position: "Requisitioning Officer",
+    section: "Acceptance",
+  },
+  {
+    id: "accept_received_by",
+    name: "FLORIME Y. OLANDRES",
+    position: "Requisitioning Officer",
+    section: "Acceptance (Received By)",
+  },
+  {
+    id: "inspect_chairman",
+    name: "EDSEL J. AMBUBUYOG",
+    position: "Chairman, Committee on Inspection/Acting Mun. Treasurer",
+    section: "Inspection",
+  },
+  {
+    id: "inspect_req_officer",
+    name: "HON. TOMAS U. ESTOPEREZ JR.",
+    position: "Requisitioning Officer",
+    section: "Inspection",
+  },
+  {
+    id: "inspect_member_1",
+    name: "CARLOS O. SUAN JR.",
+    position: "Member/ PDO II",
+    section: "Inspection",
+  },
+  {
+    id: "inspect_member_2",
+    name: "RUEL E. CASIDSID",
+    position: "Member/Draftsman III",
+    section: "Inspection",
+  },
+] as const;
 
 interface AcceptanceFormValues {
   airNumber?: string;
@@ -73,6 +114,20 @@ export default function AcceptanceEditor() {
   const [panelView, setPanelView] = useState<"details" | "item" | "spec">("details");
   const [activeItemIndex, setActiveItemIndex] = useState<number | null>(null);
   const [activeSpecIndex, setActiveSpecIndex] = useState<number | null>(null);
+  const [editingSigId, setEditingSigId] = useState<string | null>(null);
+  const [sigOverrides, setSigOverrides] = useState<
+    Record<string, { name: string; position: string }>
+  >({});
+
+  const getSig = (sigId: string) => {
+    const def =
+      ACCEPTANCE_SIGNATORIES.find((s) => s.id === sigId) || ACCEPTANCE_SIGNATORIES[0];
+    return {
+      ...def,
+      name: sigOverrides[sigId]?.name ?? def.name,
+      position: sigOverrides[sigId]?.position ?? def.position,
+    };
+  };
 
   const rightPanelRef = useRef<HTMLDivElement>(null);
   const gridWrapperRef = useRef<HTMLDivElement>(null);
@@ -94,6 +149,7 @@ export default function AcceptanceEditor() {
 
         setActiveItemIndex(null);
         setActiveSpecIndex(null);
+        setEditingSigId(null);
         setPanelView("details");
       }
     };
@@ -102,14 +158,17 @@ export default function AcceptanceEditor() {
       const target = e.target as HTMLElement | null;
       if (!target) return;
 
-      // Do not clear if clicking inside the right panel or a modal
+      // Do not clear if clicking inside the right panel, a signatory, or a modal
       if (
         rightPanelRef.current?.contains(target) ||
+        target.closest?.(".signatory-interactive") ||
         target.closest?.(".confirm-modal") ||
         target.closest?.("[role='dialog']")
       ) {
         return;
       }
+
+      setEditingSigId(null);
 
       // If clicking outside the grid table, clear cell highlight and reset to details
       if (gridWrapperRef.current && !gridWrapperRef.current.contains(target)) {
@@ -439,8 +498,8 @@ export default function AcceptanceEditor() {
               {watchAll.airNumber?.trim()
                 ? `AIR: ${watchAll.airNumber.trim()}`
                 : acceptance.airNumber?.trim() || acceptance.AIRNumber?.trim()
-                ? `AIR: ${(acceptance.airNumber || acceptance.AIRNumber).trim()}`
-                : "Acceptance & Inspection"}
+                  ? `AIR: ${(acceptance.airNumber || acceptance.AIRNumber).trim()}`
+                  : "Acceptance & Inspection"}
             </h2>
             {isReadOnly ? (
               <div className="flex items-center gap-2">
@@ -643,7 +702,7 @@ export default function AcceptanceEditor() {
                   <div
                     className="print-area shadow-xl text-[14px] leading-tight print:shadow-none print:max-w-none print:m-0 [&_td]:!font-['Times_New_Roman',_Times,_serif] [&_th]:!font-['Times_New_Roman',_Times,_serif]"
                     style={{
-                      width: "980px",
+                      width: "900px",
                       minHeight: "1123px",
                       background: "white",
                       padding: "3rem",
@@ -671,8 +730,11 @@ export default function AcceptanceEditor() {
                         </div>
                       </div>
 
-                      <div className="border-t-2 border-black flex text-[13.5px]">
-                        <div className="w-[65%] border-r-2 border-black px-2 pt-3 pb-1.5 flex flex-col gap-1 justify-end">
+                      <div
+                        className="border-t-2 border-black grid text-[13.5px]"
+                        style={{ gridTemplateColumns: "55fr 26fr" }}
+                      >
+                        <div className="min-w-0 border-r-2 border-black px-2 pt-1.5 pb-2 flex flex-col gap-1 justify-start">
                           <div className="flex items-baseline font-bold">
                             <span className="whitespace-nowrap mr-2">Supplier :</span>
                             <span className="flex-1 border-b border-black min-h-[18px] mr-6">
@@ -682,8 +744,8 @@ export default function AcceptanceEditor() {
                           <div className="flex items-baseline font-bold">
                             <span className="whitespace-nowrap mr-2">
                               {acceptance.po?.orderType === "JOB" ||
-                              acceptance.po?.pr?.requestType === "JOB" ||
-                              acceptance.po?.abstract?.rfq?.pr?.requestType === "JOB"
+                                acceptance.po?.pr?.requestType === "JOB" ||
+                                acceptance.po?.abstract?.rfq?.pr?.requestType === "JOB"
                                 ? "JO No. /Date:"
                                 : "PO No. /Date:"}
                             </span>
@@ -703,15 +765,15 @@ export default function AcceptanceEditor() {
                             </span>
                           </div>
                         </div>
-                        <div className="w-[35%] px-2 pt-1.5 pb-1 flex flex-col gap-0.5 justify-center">
+                        <div className="min-w-0 px-2 pt-1.5 pb-2 flex flex-col gap-0.5 justify-start">
                           <div className="flex items-baseline font-bold">
                             <span className="whitespace-nowrap mr-2">AIR No. :</span>
                             <span className="flex-1 border-b border-black min-h-[18px] mr-1">
                               {showAirNo
                                 ? watchAll.airNumber ||
-                                  acceptance.airNumber ||
-                                  acceptance.AIRNumber ||
-                                  ""
+                                acceptance.airNumber ||
+                                acceptance.AIRNumber ||
+                                ""
                                 : ""}
                             </span>
                           </div>
@@ -721,17 +783,25 @@ export default function AcceptanceEditor() {
                           </div>
                           <div className="flex items-baseline font-bold">
                             <span className="whitespace-nowrap mr-2">Invoice No. :</span>
-                            <span className="flex-1 border-b border-black min-h-[18px] mr-1">
-                              {watchAll.invoiceNumber}
-                            </span>
+                            <EditablePreviewInput
+                              value={watchAll.invoiceNumber || ""}
+                              onChange={(val) =>
+                                setValue("invoiceNumber", val, { shouldDirty: true })
+                              }
+                              disabled={isReadOnly}
+                              className="flex-1 font-bold mr-1"
+                            />
                           </div>
                           <div className="flex items-baseline font-bold">
                             <span className="whitespace-nowrap mr-2">Date :</span>
-                            <span className="flex-1 border-b border-black min-h-[18px] mr-1">
-                              {watchAll.invoiceDate
-                                ? new Date(watchAll.invoiceDate).toLocaleDateString()
-                                : ""}
-                            </span>
+                            <EditablePreviewInput
+                              value={watchAll.invoiceDate || ""}
+                              onChange={(val) =>
+                                setValue("invoiceDate", val, { shouldDirty: true })
+                              }
+                              disabled={isReadOnly}
+                              className="flex-1 font-bold mr-1"
+                            />
                           </div>
                         </div>
                       </div>
@@ -794,31 +864,67 @@ export default function AcceptanceEditor() {
                             </div>
 
                             <div className="flex-1 flex flex-col justify-between mt-7">
-                              <div className="flex items-start">
-                                <div className="w-[26%]" />
-                                <div className="flex-1 text-center">
-                                  <div className="font-bold underline uppercase whitespace-nowrap text-[12.5px] leading-tight">
-                                    HON. TOMAS U. ESTOPEREZ JR.
+                              {(() => {
+                                const sig = getSig("accept_req_officer");
+                                return (
+                                  <div className="flex items-start">
+                                    <div className="w-[26%]" />
+                                    <div
+                                      className="flex-1 text-center signatory-interactive cursor-pointer rounded px-1 py-0.5"
+                                      style={{
+                                        backgroundColor:
+                                          editingSigId === sig.id
+                                            ? "rgba(37,99,235,0.08)"
+                                            : "transparent",
+                                      }}
+                                      title="Click to edit signatory"
+                                      onClick={() => {
+                                        setEditingSigId(sig.id);
+                                        setPanelView("details");
+                                      }}
+                                    >
+                                      <div className="font-bold underline uppercase whitespace-nowrap text-[12.5px] leading-tight">
+                                        {sig.name}
+                                      </div>
+                                      <div className="text-[11.5px] leading-tight mt-0.5">
+                                        {sig.position}
+                                      </div>
+                                    </div>
                                   </div>
-                                  <div className="text-[11.5px] leading-tight mt-0.5">
-                                    Requisitioning Officer
-                                  </div>
-                                </div>
-                              </div>
+                                );
+                              })()}
 
                               <div className="text-[13px] pl-1 my-1">Received By:</div>
 
-                              <div className="flex items-start">
-                                <div className="w-[26%]" />
-                                <div className="flex-1 text-center">
-                                  <div className="font-bold underline uppercase whitespace-nowrap text-[12.5px] leading-tight">
-                                    FLORIME Y. OLANDRES
+                              {(() => {
+                                const sig = getSig("accept_received_by");
+                                return (
+                                  <div className="flex items-start">
+                                    <div className="w-[26%]" />
+                                    <div
+                                      className="flex-1 text-center signatory-interactive cursor-pointer rounded px-1 py-0.5"
+                                      style={{
+                                        backgroundColor:
+                                          editingSigId === sig.id
+                                            ? "rgba(37,99,235,0.08)"
+                                            : "transparent",
+                                      }}
+                                      title="Click to edit signatory"
+                                      onClick={() => {
+                                        setEditingSigId(sig.id);
+                                        setPanelView("details");
+                                      }}
+                                    >
+                                      <div className="font-bold underline uppercase whitespace-nowrap text-[12.5px] leading-tight">
+                                        {sig.name}
+                                      </div>
+                                      <div className="text-[11.5px] leading-tight mt-0.5">
+                                        {sig.position}
+                                      </div>
+                                    </div>
                                   </div>
-                                  <div className="text-[11.5px] leading-tight mt-0.5">
-                                    Requisitioning Officer
-                                  </div>
-                                </div>
-                              </div>
+                                );
+                              })()}
                             </div>
                           </div>
                         </div>
@@ -857,43 +963,67 @@ export default function AcceptanceEditor() {
 
                             <div className="flex-1 flex flex-col justify-between text-center mt-7">
                               <div className="grid grid-cols-2 gap-3 items-start">
-                                <div>
-                                  <div className="font-bold underline uppercase whitespace-nowrap text-[12.5px] leading-tight">
-                                    EDSEL J. AMBUBUYOG
-                                  </div>
-                                  <div className="text-[11.5px] leading-tight mt-0.5">
-                                    Chairman, Committee on
-                                    <br />
-                                    Inspection/Acting Mun. Treasurer
-                                  </div>
-                                </div>
-                                <div>
-                                  <div className="font-bold underline uppercase whitespace-nowrap text-[12.5px] leading-tight">
-                                    HON. TOMAS U. ESTOPEREZ JR.
-                                  </div>
-                                  <div className="text-[11.5px] leading-tight mt-0.5">
-                                    Requisitioning Officer
-                                  </div>
-                                </div>
+                                {(["inspect_chairman", "inspect_req_officer"] as const).map(
+                                  (sigId) => {
+                                    const sig = getSig(sigId);
+                                    return (
+                                      <div
+                                        key={sig.id}
+                                        className="signatory-interactive cursor-pointer rounded px-1 py-0.5"
+                                        style={{
+                                          backgroundColor:
+                                            editingSigId === sig.id
+                                              ? "rgba(37,99,235,0.08)"
+                                              : "transparent",
+                                        }}
+                                        title="Click to edit signatory"
+                                        onClick={() => {
+                                          setEditingSigId(sig.id);
+                                          setPanelView("details");
+                                        }}
+                                      >
+                                        <div className="font-bold underline uppercase whitespace-nowrap text-[12.5px] leading-tight">
+                                          {sig.name}
+                                        </div>
+                                        <div className="text-[11.5px] leading-tight mt-0.5">
+                                          {sig.position}
+                                        </div>
+                                      </div>
+                                    );
+                                  }
+                                )}
                               </div>
 
                               <div className="grid grid-cols-2 gap-3 items-start mt-6">
-                                <div>
-                                  <div className="font-bold underline uppercase whitespace-nowrap text-[12.5px] leading-tight">
-                                    CARLOS O. SUAN JR.
-                                  </div>
-                                  <div className="text-[11.5px] leading-tight mt-0.5">
-                                    Member/ PDO II
-                                  </div>
-                                </div>
-                                <div>
-                                  <div className="font-bold underline uppercase whitespace-nowrap text-[12.5px] leading-tight">
-                                    RUEL E. CASIDSID
-                                  </div>
-                                  <div className="text-[11.5px] leading-tight mt-0.5">
-                                    Member/Draftsman III
-                                  </div>
-                                </div>
+                                {(["inspect_member_1", "inspect_member_2"] as const).map(
+                                  (sigId) => {
+                                    const sig = getSig(sigId);
+                                    return (
+                                      <div
+                                        key={sig.id}
+                                        className="signatory-interactive cursor-pointer rounded px-1 py-0.5"
+                                        style={{
+                                          backgroundColor:
+                                            editingSigId === sig.id
+                                              ? "rgba(37,99,235,0.08)"
+                                              : "transparent",
+                                        }}
+                                        title="Click to edit signatory"
+                                        onClick={() => {
+                                          setEditingSigId(sig.id);
+                                          setPanelView("details");
+                                        }}
+                                      >
+                                        <div className="font-bold underline uppercase whitespace-nowrap text-[12.5px] leading-tight">
+                                          {sig.name}
+                                        </div>
+                                        <div className="text-[11.5px] leading-tight mt-0.5">
+                                          {sig.position}
+                                        </div>
+                                      </div>
+                                    );
+                                  }
+                                )}
                               </div>
                             </div>
                           </div>
@@ -962,9 +1092,6 @@ export default function AcceptanceEditor() {
                       placeholder="e.g. 26-01-001"
                       className="form-input font-mono font-bold text-sm bg-white"
                     />
-                    <p className="text-[10px] text-slate-500 mt-1">
-                      Leave blank if not yet assigned by custodian. Can be updated at any time.
-                    </p>
                   </div>
 
                   {/* Show/Hide AIR Number on Document Toggle */}
@@ -1015,8 +1142,8 @@ export default function AcceptanceEditor() {
                     >
                       Print{" "}
                       {acceptance.po?.orderType === "JOB" ||
-                      acceptance.po?.pr?.requestType === "JOB" ||
-                      acceptance.po?.abstract?.rfq?.pr?.requestType === "JOB"
+                        acceptance.po?.pr?.requestType === "JOB" ||
+                        acceptance.po?.abstract?.rfq?.pr?.requestType === "JOB"
                         ? "JO Number"
                         : "PO Number"}{" "}
                       on document
@@ -1054,46 +1181,107 @@ export default function AcceptanceEditor() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="form-label">Invoice No.</label>
-                    <input
-                      type="text"
-                      {...register("invoiceNumber")}
-                      disabled={isReadOnly}
-                      className="form-input"
-                    />
+                {/* Dates */}
+                <div className="p-3.5 bg-white border border-slate-200 rounded-xl space-y-3">
+                  <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                    DATES
                   </div>
-                  <div>
-                    <label className="form-label">Invoice Date</label>
-                    <input
-                      type="date"
-                      {...register("invoiceDate")}
-                      disabled={isReadOnly}
-                      className="form-input"
-                    />
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="form-label text-xs">Date Received</label>
+                      <input
+                        type="date"
+                        {...register("dateReceived")}
+                        disabled={isReadOnly}
+                        className="form-input text-xs"
+                      />
+                    </div>
+                    <div>
+                      <label className="form-label text-xs">Date Inspected</label>
+                      <input
+                        type="date"
+                        {...register("dateInspected")}
+                        disabled={isReadOnly}
+                        className="form-input text-xs"
+                      />
+                    </div>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="form-label">Date Received</label>
-                    <input
-                      type="date"
-                      {...register("dateReceived")}
-                      disabled={isReadOnly}
-                      className="form-input"
-                    />
+                {/* Signatories (only shown when clicked on the document) */}
+                <div className="p-3.5 bg-white border border-slate-200 rounded-xl space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+                      <Users size={13} className="text-slate-500" />
+                      SIGNATORIES
+                    </div>
+                    {editingSigId && (
+                      <button
+                        type="button"
+                        onClick={() => setEditingSigId(null)}
+                        className="text-xs font-semibold text-blue-600 hover:underline"
+                      >
+                        Done
+                      </button>
+                    )}
                   </div>
-                  <div>
-                    <label className="form-label">Date Inspected</label>
-                    <input
-                      type="date"
-                      {...register("dateInspected")}
-                      disabled={isReadOnly}
-                      className="form-input"
-                    />
-                  </div>
+
+                  {!editingSigId ? (
+                    <div className="p-3 rounded-xl border border-dashed border-slate-200 bg-slate-50/60 text-center text-xs text-slate-500">
+                      Click any signatory on the document to edit their name or position.
+                    </div>
+                  ) : (
+                    (() => {
+                      const sig = getSig(editingSigId);
+                      return (
+                        <div className="p-2.5 rounded-xl border border-slate-200 bg-slate-50/80 space-y-2.5">
+                          <div className="text-[11px] font-semibold text-slate-500">
+                            {sig.section}
+                          </div>
+                          <div>
+                            <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                              Name
+                            </label>
+                            <input
+                              type="text"
+                              disabled={isReadOnly}
+                              value={sig.name}
+                              onChange={(e) =>
+                                setSigOverrides((prev) => ({
+                                  ...prev,
+                                  [sig.id]: {
+                                    ...getSig(sig.id),
+                                    name: e.target.value,
+                                  },
+                                }))
+                              }
+                              className="form-input text-xs"
+                            />
+                          </div>
+                          <div>
+                            <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                              Position
+                            </label>
+                            <input
+                              type="text"
+                              disabled={isReadOnly}
+                              value={sig.position}
+                              onChange={(e) =>
+                                setSigOverrides((prev) => ({
+                                  ...prev,
+                                  [sig.id]: {
+                                    ...getSig(sig.id),
+                                    position: e.target.value,
+                                  },
+                                }))
+                              }
+                              className="form-input text-xs"
+                            />
+                          </div>
+                        </div>
+                      );
+                    })()
+                  )}
                 </div>
 
                 {/* Delivery Summary Status */}
@@ -1101,11 +1289,10 @@ export default function AcceptanceEditor() {
                   <div className="flex items-center justify-between text-xs font-bold text-slate-800">
                     <span>Delivery Status:</span>
                     <span
-                      className={`px-2 py-0.5 rounded-full text-[11px] uppercase tracking-wider ${
-                        isComplete
-                          ? "bg-emerald-100 text-emerald-800"
-                          : "bg-amber-100 text-amber-800"
-                      }`}
+                      className={`px-2 py-0.5 rounded-full text-[11px] uppercase tracking-wider ${isComplete
+                        ? "bg-emerald-100 text-emerald-800"
+                        : "bg-amber-100 text-amber-800"
+                        }`}
                     >
                       {isComplete ? "Complete Delivery" : "Partial Delivery"}
                     </span>
@@ -1401,9 +1588,6 @@ export default function AcceptanceEditor() {
                   <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs font-medium text-slate-800 leading-relaxed whitespace-pre-wrap">
                     <FormattedCellText text={activeSpec.item.description} />
                   </div>
-                  <p className="text-[11px] text-slate-400 mt-1">
-                    Prints under the item. Spec lines have no price or quantity.
-                  </p>
                 </div>
               </div>
             )}

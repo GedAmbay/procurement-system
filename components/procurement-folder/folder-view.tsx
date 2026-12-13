@@ -77,7 +77,7 @@ const STAGE_META: Record<
     subtitle: "Request for price quotations from suppliers.",
     createHref: "/rfqs",
     createLabel: "Create RFQ",
-    waitingText: "Waiting for RFQ Finalization",
+    waitingText: "Waiting for Supplier Quotations",
   },
   Abstract: {
     fullTitle: "Abstract of Canvass",
@@ -246,6 +246,13 @@ export default function FolderView({ folderData, stages }: FolderViewProps) {
     if (activeStage.docs.length > 0) {
       const doc = activeStage.docs[0];
       const meta = getDocMeta(activeStage.key, doc, folderData);
+      if (activeStage.key === "RFQ") {
+        const abstractDoc = stages.find((s) => s.key === "Abstract")?.docs?.[0];
+        return {
+          label: "Finalize RFQ",
+          href: abstractDoc ? `/abstract/${abstractDoc.id}` : meta.editPath,
+        };
+      }
       return {
         label: `Finalize ${activeStage.key}`,
         href: meta.editPath,
@@ -763,15 +770,22 @@ export default function FolderView({ folderData, stages }: FolderViewProps) {
                 <dd className="font-bold text-slate-900">{formatCurrency(totalAmount)}</dd>
               </div>
               <div className="flex items-center justify-between gap-3">
-                <dt className="text-slate-500">Created By</dt>
-                <dd className="font-semibold text-slate-800">
-                  {folderData.requestedBy?.name || "—"}
+                <dt className="text-slate-500">Last Modified By</dt>
+                <dd className="text-right font-semibold text-slate-800">
+                  {folderData.auditLogs?.[0]?.user?.name ||
+                    folderData.lastModifiedBy ||
+                    folderData.requestedBy?.name ||
+                    "—"}
                 </dd>
               </div>
               <div className="flex items-center justify-between gap-3">
-                <dt className="text-slate-500">Date Created</dt>
-                <dd className="font-semibold text-slate-800">
-                  {formatDate(folderData.createdAt)}
+                <dt className="text-slate-500">Last Modified</dt>
+                <dd className="text-right font-semibold text-slate-800">
+                  {formatDateTimeShort(
+                    folderData.auditLogs?.[0]?.createdAt ||
+                      folderData.updatedAt ||
+                      folderData.createdAt
+                  )}
                 </dd>
               </div>
             </dl>

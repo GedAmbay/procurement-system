@@ -345,8 +345,8 @@ export default function BacAttendancePanel({
                       setActiveMenuMemberId(isMenuOpen ? null : m.id)
                     }
                     className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold transition-all ${canEdit
-                        ? "cursor-pointer hover:ring-2 hover:ring-blue-400/30"
-                        : "cursor-default"
+                      ? "cursor-pointer hover:ring-2 hover:ring-blue-400/30"
+                      : "cursor-default"
                       } ${m.status === "PRESENT"
                         ? "bg-emerald-50 text-emerald-700 border border-emerald-200/70 shadow-2xs"
                         : m.status === "ABSENT"
@@ -505,7 +505,7 @@ export default function BacAttendancePanel({
                   type="submit"
                   className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-semibold shadow-xs transition-colors"
                 >
-                  Save Leave Record
+                  Save
                 </button>
               </div>
             </form>

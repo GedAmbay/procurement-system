@@ -524,8 +524,8 @@ export default function AbstractHubPage() {
               <div
                 key={summary.quotationId}
                 className={`bg-white rounded-2xl p-6 transition-all shadow-sm flex flex-col justify-between ${isLowest
-                    ? "border-2 border-emerald-500 ring-4 ring-emerald-50"
-                    : "border border-slate-200/90 hover:border-slate-300"
+                  ? "border-2 border-emerald-500 ring-4 ring-emerald-50"
+                  : "border border-slate-200/90 hover:border-slate-300"
                   }`}
               >
                 <div>
@@ -533,8 +533,8 @@ export default function AbstractHubPage() {
                   <div className="flex items-start gap-3.5 mb-3">
                     <div
                       className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${isLowest
-                          ? "bg-emerald-50 text-emerald-600"
-                          : "bg-blue-50 text-blue-600"
+                        ? "bg-emerald-50 text-emerald-600"
+                        : "bg-blue-50 text-blue-600"
                         }`}
                     >
                       <Building2 size={22} />
@@ -548,7 +548,7 @@ export default function AbstractHubPage() {
                       </p>
                       {isLowest && (
                         <div className="mt-2 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold text-emerald-700 bg-emerald-100/80">
-                          <span>★ Lowest so far</span>
+                          <span>Lowest so far </span>
                         </div>
                       )}
                     </div>
@@ -612,8 +612,8 @@ export default function AbstractHubPage() {
                         <span className="text-slate-500 font-semibold">Versus ABC</span>
                         <span
                           className={`font-bold ${summary.variancePesos <= 0
-                              ? "text-emerald-700"
-                              : "text-red-600"
+                            ? "text-emerald-700"
+                            : "text-red-600"
                             }`}
                         >
                           {formatPeso(Math.abs(summary.variancePesos))}{" "}

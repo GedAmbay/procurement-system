@@ -68,7 +68,7 @@ export default function AcceptancesPage() {
       const acc = await res.json();
       toast.success("Acceptance created successfully");
       setShowModal(false);
-      router.push(`/acceptances/${acc.id}`);
+      router.push(`/acceptances/hub/${acc.poId || data.poId}`);
     } catch (err: any) {
       toast.error(err.message || "Error creating acceptance");
     }
@@ -81,7 +81,7 @@ export default function AcceptancesPage() {
       width: "20%",
       render: (row: Acceptance) => (
         <Link
-          href={`/acceptances/${row.id}`}
+          href={row.poId ? `/acceptances/hub/${row.poId}` : `/acceptances/${row.id}`}
           className="inline-flex items-center font-bold font-mono text-sm text-blue-600 hover:text-blue-700 hover:underline whitespace-nowrap"
         >
           <span className="whitespace-nowrap">{row.airNumber || row.AIRNumber || "Draft (No Number)"}</span>
