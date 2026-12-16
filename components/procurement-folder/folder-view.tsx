@@ -107,6 +107,13 @@ const STAGE_META: Record<
     createLabel: "Create AIR",
     waitingText: "Waiting for Acceptance & Inspection",
   },
+  DV: {
+    fullTitle: "DV | OBR (Payment)",
+    subtitle: "Disbursement Voucher (Annex B) and Obligation Request.",
+    createHref: "/disbursements",
+    createLabel: "Create DV | OBR",
+    waitingText: "Waiting for DV | OBR",
+  },
 };
 
 function getStageIcon(key: string) {
@@ -161,6 +168,12 @@ function getDocMeta(stageKey: string, doc: ProcurementDoc, folderData: Procureme
         title: "Acceptance and Inspection Report (AIR)",
         editPath: `/acceptances/${doc.id}`,
         numberStr: doc.airNumber || doc.AIRNumber || "No. not yet assigned",
+      };
+    case "DV":
+      return {
+        title: "DV | OBR",
+        editPath: `/disbursements/${doc.id}`,
+        numberStr: doc.dvNumber || doc.obrNumber || "Draft DV | OBR",
       };
     default:
       return {
@@ -783,8 +796,8 @@ export default function FolderView({ folderData, stages }: FolderViewProps) {
                 <dd className="text-right font-semibold text-slate-800">
                   {formatDateTimeShort(
                     folderData.auditLogs?.[0]?.createdAt ||
-                      folderData.updatedAt ||
-                      folderData.createdAt
+                    folderData.updatedAt ||
+                    folderData.createdAt
                   )}
                 </dd>
               </div>

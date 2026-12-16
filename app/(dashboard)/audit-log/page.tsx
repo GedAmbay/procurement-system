@@ -438,7 +438,7 @@ export default function AuditLogPage() {
       {/* Filter Toolbar */}
       <div className="p-4 bg-white border border-slate-200 rounded-2xl shadow-2xs space-y-3">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
-          {/* Search bar */}
+          {/* Search...ar */}
           <div className="md:col-span-4 relative">
             <Search
               size={15}
@@ -448,7 +448,7 @@ export default function AuditLogPage() {
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search by ID, user, notes, or keyword..."
+              placeholder="Search...y ID, user, notes, or keyword..."
               className="w-full pl-9 pr-8 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
             />
             {search && (

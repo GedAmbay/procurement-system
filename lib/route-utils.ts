@@ -9,6 +9,7 @@ const EDITOR_ROUTE_PATTERNS = [
   /^\/purchase-requests\/[^\/]+$/,        // PR live preview / edit
   /^\/purchase-orders\/[^\/]+$/,          // PO live preview / edit
   /^\/acceptances\/[^\/]+$/,              // Acceptance & Inspection document
+  /^\/disbursements\/[^\/]+$/,            // DV & OBR live preview / edit
   /^\/abstract\/[^\/]+\/(preview|print)$/,    // Abstract live preview / print only
 ];
 

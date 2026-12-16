@@ -30,9 +30,11 @@ model User {
   calendarEvents         CalendarEvent[]
   rfqsCreated            Rfq[]                 @relation("RfqCreatedBy")
   abstractsCreated       AbstractOfCanvass[]   @relation("abstractCreatedBy")
-  purchaseOrdersCreated  PurchaseOrder[]       @relation("PoCreatedBy")
-  acceptancesCreated     Acceptance[]          @relation("AcceptanceCreatedBy")
-  office                 Office?                @relation(fields: [officeId], references: [id])
+  purchaseOrdersCreated      PurchaseOrder[]       @relation("PoCreatedBy")
+  acceptancesCreated         Acceptance[]          @relation("AcceptanceCreatedBy")
+  obligationRequestsCreated  ObligationRequest[]   @relation("ObrCreatedBy")
+  disbursementVouchersCreated DisbursementVoucher[] @relation("DvCreatedBy")
+  office                     Office?               @relation(fields: [officeId], references: [id])
   calendarEventHistories CalendarEventHistory[]
 
   @@index([officeId])
@@ -344,10 +346,12 @@ model PurchaseOrder {
   createdById     String?
   createdAt       DateTime           @default(now())
   updatedAt       DateTime           @updatedAt
-  lineItems       PoLineItem[]
-  acceptances     Acceptance[]
-  deliveries      Delivery[]
-  supplier        Supplier?          @relation(fields: [supplierId], references: [id])
+  lineItems            PoLineItem[]
+  acceptances          Acceptance[]
+  deliveries           Delivery[]
+  obligationRequests   ObligationRequest[]
+  disbursementVouchers DisbursementVoucher[]
+  supplier             Supplier?          @relation(fields: [supplierId], references: [id])
   abstract        AbstractOfCanvass? @relation(fields: [abstractId], references: [id])
   pr              PurchaseRequest?   @relation(fields: [prId], references: [id])
   createdBy       User?              @relation("PoCreatedBy", fields: [createdById], references: [id])
@@ -554,4 +558,106 @@ model Announcement {
 
   @@index([isPinned, createdAt])
   @@map("announcements")
+}
+
+model ObligationRequest {
+  id                   String               @id @default(cuid())
+  obrNumber            String?              @unique
+  poId                 String
+  payee                String
+  office               String?
+  address              String?
+  responsibilityCenter String?
+  particulars            String
+  particularsSigName     String?
+  particularsSigPosition String?
+  fpp                    String?
+  accountCode          String?
+  amount               Float                @default(0)
+  certACharges         Boolean              @default(false)
+  certASupporting      Boolean              @default(false)
+  certAName            String?
+  certAPosition        String?
+  certASubPosition     String?
+  certADate            DateTime?
+  certBName            String?
+  certBPosition        String?
+  certBSubPosition     String?
+  certBDate            DateTime?
+  status               String               @default("DRAFT")
+  printCount           Int                  @default(0)
+  lastPrintedAt        DateTime?
+  fiscalYear           Int
+  createdById          String?
+  createdAt            DateTime             @default(now())
+  updatedAt            DateTime             @updatedAt
+
+  po                   PurchaseOrder        @relation(fields: [poId], references: [id])
+  createdBy            User?                @relation("ObrCreatedBy", fields: [createdById], references: [id])
+  disbursementVoucher  DisbursementVoucher?
+
+  @@index([poId])
+  @@index([fiscalYear, status])
+  @@index([fiscalYear, createdAt])
+  @@map("obligation_requests")
+}
+
+model DisbursementVoucher {
+  id                   String             @id @default(cuid())
+  dvNumber             String?            @unique
+  poId                 String
+  obrId                String?            @unique
+  dvType               String             @default("GOODS_VAT") // GOODS_VAT, GOODS_NON_VAT, SERVICE_VAT, SERVICE_NON_VAT
+  modeOfPayment        String             @default("CHECK") // CHECK, CASH, OTHERS
+  modeOfPaymentOthers  String?
+  payee                String
+  tinEmployeeNo        String?
+  obrNumber            String?
+  address              String?
+  responsibilityOffice String?
+  responsibilityCode   String?
+  explanation          String
+  grossAmount          Float              @default(0)
+  tax1Rate             Float              @default(0.01)
+  tax2Rate             Float              @default(0.05)
+  tax1Amount           Float              @default(0)
+  tax2Amount           Float              @default(0)
+  totalDeduction       Float              @default(0)
+  netAmount            Float              @default(0)
+  certAAllotment       Boolean            @default(false)
+  certASupporting      Boolean            @default(false)
+  certADate            DateTime?
+  certAName            String?
+  certAPosition        String?
+  certBDate            DateTime?
+  certBName            String?
+  certBPosition        String?
+  certCDate1           DateTime?
+  certCDate2           DateTime?
+  certCName            String?
+  certCPosition        String?
+  checkNo              String?
+  bankName             String?
+  checkDate            DateTime?
+  receivedDate         DateTime?
+  receivedName         String?
+  orOtherDocs          String?
+  jevNo                String?
+  jevDate              DateTime?
+  status               String             @default("DRAFT")
+  printCount           Int                @default(0)
+  lastPrintedAt        DateTime?
+  fiscalYear           Int
+  createdById          String?
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+
+  po                   PurchaseOrder      @relation(fields: [poId], references: [id])
+  obr                  ObligationRequest? @relation(fields: [obrId], references: [id], onDelete: SetNull)
+  createdBy            User?              @relation("DvCreatedBy", fields: [createdById], references: [id])
+
+  @@index([poId])
+  @@index([fiscalYear, status])
+  @@index([fiscalYear, createdAt])
+  @@map("disbursement_vouchers")
 }

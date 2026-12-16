@@ -11,6 +11,8 @@ export interface ProcurementDoc {
   poNumber?: string | null;
   airNumber?: string | null;
   AIRNumber?: string | null;
+  dvNumber?: string | null;
+  obrNumber?: string | null;
   totalAmount?: number | null;
   createdAt: string | Date;
   updatedAt?: string | Date;
@@ -42,6 +44,8 @@ export interface ProcurementFolderData extends ProcurementDoc {
     abstract?: (ProcurementDoc & {
       purchaseOrders?: (ProcurementDoc & {
         acceptances?: ProcurementDoc[];
+        disbursementVouchers?: ProcurementDoc[];
+        obligationRequests?: ProcurementDoc[];
       })[];
     }) | null;
   })[];
@@ -87,6 +91,12 @@ export async function getProcurementFolder(prId: string) {
                   acceptances: {
                     include: { lineItems: true, createdBy: true }
                   },
+                  disbursementVouchers: {
+                    include: { createdBy: true, obr: true }
+                  },
+                  obligationRequests: {
+                    include: { createdBy: true }
+                  },
                   lineItems: true
                 }
               }
@@ -108,8 +118,12 @@ export async function getProcurementFolder(prId: string) {
     .flatMap((r) => r.abstract?.purchaseOrders || [])
     .flatMap((p) => p.acceptances || [])
     .map((a) => a.id);
+  const dvIds = (pr.rfqs || [])
+    .flatMap((r) => r.abstract?.purchaseOrders || [])
+    .flatMap((p) => p.disbursementVouchers || [])
+    .map((d) => d.id);
 
-  const allDocIds = [pr.id, ...rfqIds, ...abstractIds, ...poIds, ...airIds];
+  const allDocIds = [pr.id, ...rfqIds, ...abstractIds, ...poIds, ...airIds, ...dvIds];
 
   const auditLogs = await prisma.documentAuditLog.findMany({
     where: { documentId: { in: allDocIds } },
@@ -162,6 +176,11 @@ export function deriveStages(pr: ProcurementFolderData | null | undefined): Proc
   const AIRDone = acceptances.some((a) => a.status !== "DRAFT");
   const AIRActive = poDone && !AIRDone;
 
+  // Stage 6: DV | OBR
+  const dvs = pos.flatMap((p) => p.disbursementVouchers || []);
+  const dvDone = dvs.some((d) => d.status !== "DRAFT");
+  const dvActive = AIRDone && !dvDone;
+
   return [
     {
       key: isJob ? "JR" : "PR",
@@ -192,6 +211,12 @@ export function deriveStages(pr: ProcurementFolderData | null | undefined): Proc
       label: "Acceptance & Inspection",
       state: AIRDone ? "done" : (AIRActive ? "active" : "pending"),
       docs: acceptances
+    },
+    {
+      key: "DV",
+      label: "DV | OBR (Payment)",
+      state: dvDone ? "done" : (dvActive ? "active" : "pending"),
+      docs: dvs
     }
   ];
 }

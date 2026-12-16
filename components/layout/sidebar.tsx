@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import {
   LayoutDashboard, ShoppingCart, FileText, ClipboardList,
   Package, Users, Building2,
-  History, ChevronRight, CheckSquare, Archive,
+  History, ChevronRight, CheckSquare, Archive, ReceiptText,
   X, Pin, PinOff
 } from "lucide-react";
 import { LGU_INFO } from "@/lib/utils";
@@ -36,6 +36,7 @@ const navItems = [
       { label: "Abstract", href: "/abstract", icon: ClipboardList, roles: [] },
       { label: "Purchase Orders", href: "/purchase-orders", icon: Package, roles: [] },
       { label: "Acceptance & Inspection", href: "/acceptances", icon: CheckSquare, roles: [] },
+      { label: "DV | OBR", href: "/disbursements", icon: ReceiptText, roles: [] },
       { label: "Archives", href: "/archives", icon: Archive, roles: [] },
     ],
   },
@@ -153,9 +154,8 @@ export default function Sidebar({ user }: SidebarProps) {
         id="primary-sidebar"
         ref={sidebarRef}
         aria-label="Primary"
-        className={`sidebar ${isRailMode ? "is-rail" : ""} ${
-          isOverlayOpen ? "is-overlay is-overlay-open open" : ""
-        }`}
+        className={`sidebar ${isRailMode ? "is-rail" : ""} ${isOverlayOpen ? "is-overlay is-overlay-open open" : ""
+          }`}
       >
         {/* Sidebar Header / Logo */}
         {isRailMode ? (
@@ -368,12 +368,11 @@ export default function Sidebar({ user }: SidebarProps) {
                                   key={sub.href}
                                   href={sub.href}
                                   tabIndex={active ? 0 : -1}
-                                  className={`sidebar-submenu-link ${
-                                    pathname === sub.href ||
-                                    pathname.startsWith(sub.href + "/")
+                                  className={`sidebar-submenu-link ${pathname === sub.href ||
+                                      pathname.startsWith(sub.href + "/")
                                       ? "active"
                                       : ""
-                                  } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400`}
+                                    } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400`}
                                 >
                                   {sub.label}
                                 </Link>
