@@ -724,14 +724,7 @@ export default function PurchaseOrderEditor() {
           : "text-[15px]";
 
   const supplierAddress = selectedSupplier?.address || "";
-  let addressLine1 = supplierAddress;
-  let addressLine2 = "";
-  if (supplierAddress.length > 40) {
-    const lastSpace = supplierAddress.lastIndexOf(" ", 40);
-    const splitIdx = lastSpace > 20 ? lastSpace : 40;
-    addressLine1 = supplierAddress.substring(0, splitIdx).trim();
-    addressLine2 = supplierAddress.substring(splitIdx).trim();
-  }
+  const effectiveAddress = customAddress || supplierAddress;
 
   const linkedPrNumber = poData.abstract?.rfq?.pr?.prNumber || poData.pr?.prNumber || "PENDING";
 
@@ -1042,23 +1035,33 @@ export default function PurchaseOrderEditor() {
                             </span>
                           </div>
 
-                          {/* Row 2: Address line 1 */}
-                          <div className="flex items-end mt-1">
-                            <span className="font-bold whitespace-nowrap mr-2">Address :</span>
-                            <EditablePreviewInput
-                              value={customAddress || addressLine1}
-                              onChange={setCustomAddress}
-                              disabled={isReadOnly}
-                              className="flex-1 font-bold text-left leading-tight"
-                            />
-                          </div>
-
-                          {/* Row 3: Address line 2 */}
-                          <div className="flex items-end mt-1">
-                            <span className="w-6 shrink-0"></span>
-                            <span className="flex-1 font-bold border-b border-black text-left leading-tight min-h-[1.1rem]">
-                              {addressLine2 || "\u00A0"}
+                          {/* Row 2 & 3: Address (2-line wrapped with continuous underline per line) */}
+                          <div className="flex items-start mt-1 gap-2">
+                            <span className="font-bold whitespace-nowrap leading-[22px]">
+                              Address :
                             </span>
+                            <textarea
+                              rows={2}
+                              value={effectiveAddress}
+                              disabled={isReadOnly}
+                              readOnly={isReadOnly}
+                              onChange={(e) => setCustomAddress(e.target.value)}
+                              className={`flex-1 resize-none overflow-hidden bg-transparent outline-none font-bold text-left px-1 rounded-[2px] print:rounded-none ${
+                                !isReadOnly
+                                  ? "cursor-text hover:bg-blue-50/50 focus:bg-white focus:ring-1 focus:ring-blue-400 print:!bg-transparent print:!ring-0"
+                                  : "cursor-default"
+                              }`}
+                              style={{
+                                fontFamily: "inherit",
+                                fontSize: "inherit",
+                                color: "inherit",
+                                lineHeight: "22px",
+                                height: "44px",
+                                backgroundImage:
+                                  "repeating-linear-gradient(to bottom, transparent 0px, transparent 21px, #000000 21px, #000000 22px)",
+                                backgroundAttachment: "local",
+                              }}
+                            />
                           </div>
 
                           {/* Row 4: TIN */}
@@ -1249,7 +1252,7 @@ export default function PurchaseOrderEditor() {
                           </div>
                           <div className="col-span-3 p-1 px-2">
                             <div className="mb-8">Very truly yours,</div>
-                            <div className="text-center w-64 mx-auto font-bold mt-4">
+                            <div className="text-center w-64 mx-auto font-bold mt-10">
                               HON. TOMAS U. ESTOPEREZ, JR.
                               <div className="font-normal">Municipal Mayor</div>
                             </div>
@@ -1738,7 +1741,7 @@ export default function PurchaseOrderEditor() {
                     value={activeMain.item.propertyNo || ""}
                     onChange={(e) => updateItemAt(activeMain.rawIndex, { propertyNo: e.target.value })}
                     className="form-input text-xs"
-                    placeholder={`e.g. ${activeMain.displayNo} or PR-001`}
+                    placeholder={``}
                     disabled={isReadOnly}
                   />
                   <p className="text-[10px] text-slate-400 mt-1">

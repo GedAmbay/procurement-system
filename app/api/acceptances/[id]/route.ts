@@ -196,3 +196,26 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 }
+
+export async function DELETE(
+  _req: Request,
+  context: { params: Promise<{ id: string }> }
+) {
+  const roleCheck = await requireRole(["ADMIN", "BAC_SECRETARIAT", "END_USER"]);
+  if (!roleCheck.authorized) return roleCheck.response;
+
+  const { id } = await context.params;
+
+  try {
+    const existing = await prisma.acceptance.findUnique({ where: { id } });
+    if (!existing) {
+      return NextResponse.json({ error: "Acceptance not found" }, { status: 404 });
+    }
+
+    await prisma.acceptance.delete({ where: { id } });
+    return NextResponse.json({ success: true });
+  } catch (error: any) {
+    console.error("DELETE Acceptance Error:", error);
+    return NextResponse.json({ error: error.message }, { status: 500 });
+  }
+}

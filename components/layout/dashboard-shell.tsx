@@ -7,7 +7,7 @@ import Sidebar from "@/components/layout/sidebar";
 import Topbar from "@/components/layout/topbar";
 import Breadcrumb from "@/components/layout/breadcrumb";
 
-const IDLE_TIMEOUT_MS = 30 * 60 * 1000; // 30 minutes
+const IDLE_TIMEOUT_MS = 8 * 60 * 60 * 1000; // 8 hours
 
 interface DashboardUser {
   id?: string;

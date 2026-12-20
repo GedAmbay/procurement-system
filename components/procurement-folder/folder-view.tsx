@@ -2,7 +2,10 @@
 
 import { useState, useMemo, useRef, useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ModalPortal } from "@/components/ui/modal-portal";
+import StatusBadge from "@/components/ui/status-badge";
+import { toast } from "sonner";
 import { formatCurrency, formatDate } from "@/lib/utils";
 import {
   ProcurementStage,
@@ -212,9 +215,70 @@ export default function FolderView({ folderData, stages }: FolderViewProps) {
     return initial;
   });
 
+  const router = useRouter();
   const [showActionsMenu, setShowActionsMenu] = useState(false);
   const [showTimelineModal, setShowTimelineModal] = useState(false);
+  const [showFundModal, setShowFundModal] = useState(false);
+  const [fundSources, setFundSources] = useState<{ id: string; name: string; code: string }[]>([]);
+  const [loadingFundSources, setLoadingFundSources] = useState(false);
+  const [savingFundSource, setSavingFundSource] = useState(false);
+  const [assignedFundSource, setAssignedFundSource] = useState<{ id: string; name: string } | null>(
+    folderData.fundSource || null
+  );
+  const [selectedFundSourceId, setSelectedFundSourceId] = useState<string>(
+    folderData.fundSource?.id || ""
+  );
   const actionsMenuRef = useRef<HTMLDivElement>(null);
+
+  const openFundSourceModal = async () => {
+    setSelectedFundSourceId(assignedFundSource?.id || "");
+    setShowFundModal(true);
+    if (fundSources.length === 0) {
+      setLoadingFundSources(true);
+      try {
+        const res = await fetch("/api/fund-sources");
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        setFundSources(Array.isArray(data) ? data : []);
+      } catch {
+        toast.error("Failed to load fund sources");
+      } finally {
+        setLoadingFundSources(false);
+      }
+    }
+  };
+
+  const handleAssignFundSource = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSavingFundSource(true);
+    try {
+      const res = await fetch(`/api/purchase-requests/${folderData.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "ASSIGN_FUND_SOURCE",
+          fundSourceId: selectedFundSourceId || null,
+        }),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || "Failed to assign fund source");
+      }
+      const updated = await res.json();
+      setAssignedFundSource(updated.fundSource || null);
+      toast.success(
+        updated.fundSource
+          ? `Assigned fund source: ${updated.fundSource.name}`
+          : "Fund source cleared"
+      );
+      setShowFundModal(false);
+      router.refresh();
+    } catch (err: any) {
+      toast.error(err.message || "Error assigning fund source");
+    } finally {
+      setSavingFundSource(false);
+    }
+  };
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -634,10 +698,16 @@ export default function FolderView({ folderData, stages }: FolderViewProps) {
                       </div>
 
                       <div className="flex shrink-0 items-center gap-3">
-                        <span className="hidden items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-600 sm:inline-flex">
-                          <FileText size={12} className="text-slate-400" />
-                          {stage.docs.length} {stage.docs.length === 1 ? "document" : "documents"}
-                        </span>
+                        <StatusBadge
+                          status={
+                            stage.docs[0]?.status ||
+                            (stage.state === "done"
+                              ? "COMPLETED"
+                              : stage.state === "active"
+                                ? "DRAFT"
+                                : "PENDING")
+                          }
+                        />
                         {isExpanded ? (
                           <ChevronUp size={16} className="text-slate-400" />
                         ) : (
@@ -761,19 +831,29 @@ export default function FolderView({ folderData, stages }: FolderViewProps) {
               <div className="flex items-center justify-between gap-3">
                 <dt className="text-slate-500">Fund Source</dt>
                 <dd className="text-right">
-                  {folderData.fundSource ? (
-                    <span className="font-semibold text-slate-900">
-                      {folderData.fundSource.name}
+                  {assignedFundSource ? (
+                    <span className="inline-flex items-center gap-2">
+                      <span className="font-semibold text-slate-900">
+                        {assignedFundSource.name}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={openFundSourceModal}
+                        className="text-xs font-semibold text-blue-600 hover:underline cursor-pointer"
+                      >
+                        Change
+                      </button>
                     </span>
                   ) : (
                     <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-600">
                       Not assigned &bull;
-                      <Link
-                        href={`/purchase-requests/${folderData.id}`}
-                        className="text-blue-600 hover:underline"
+                      <button
+                        type="button"
+                        onClick={openFundSourceModal}
+                        className="text-blue-600 hover:underline cursor-pointer"
                       >
                         Assign
-                      </Link>
+                      </button>
                     </span>
                   )}
                 </dd>
@@ -981,6 +1061,74 @@ export default function FolderView({ folderData, stages }: FolderViewProps) {
                 ))}
               </div>
             </div>
+          </div>
+        </ModalPortal>
+      )}
+
+      {/* Assign Fund Source Modal */}
+      {showFundModal && (
+        <ModalPortal
+          onBackdropClick={() => !savingFundSource && setShowFundModal(false)}
+        >
+          <div className="w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+              <div>
+                <h3 className="text-sm font-bold text-slate-900">Assign Fund Source</h3>
+                <p className="text-xs text-slate-500">
+                  Select a fund source for this procurement request.
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={savingFundSource}
+                onClick={() => setShowFundModal(false)}
+                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <form onSubmit={handleAssignFundSource} className="p-5 space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Fund Source
+                </label>
+                {loadingFundSources ? (
+                  <div className="text-xs text-slate-500 py-2">Loading fund sources...</div>
+                ) : (
+                  <select
+                    value={selectedFundSourceId}
+                    onChange={(e) => setSelectedFundSourceId(e.target.value)}
+                    className="form-select w-full text-sm bg-white"
+                  >
+                    <option value="">— Unassigned —</option>
+                    {fundSources.map((fs) => (
+                      <option key={fs.id} value={fs.id}>
+                        {fs.name} {fs.code ? `(${fs.code})` : ""}
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                <button
+                  type="button"
+                  disabled={savingFundSource}
+                  onClick={() => setShowFundModal(false)}
+                  className="btn btn-secondary text-xs"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingFundSource || loadingFundSources}
+                  className="btn btn-primary text-xs"
+                >
+                  {savingFundSource ? "Saving..." : "Save Fund Source"}
+                </button>
+              </div>
+            </form>
           </div>
         </ModalPortal>
       )}

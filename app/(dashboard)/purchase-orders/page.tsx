@@ -57,7 +57,7 @@ export default function PurchaseOrdersPage() {
               href={`/purchase-orders/${row.id}`}
               className="inline-flex items-center font-bold font-mono text-sm text-blue-600 hover:text-blue-700 hover:underline"
             >
-              <span>{row.poNumber || "Draft (No Number)"}</span>
+              <span>{row.poNumber || "No. not yet assigned"}</span>
             </Link>
             <div className="flex flex-wrap gap-1">
               {isJob && (
@@ -199,7 +199,6 @@ export default function PurchaseOrdersPage() {
           { label: "Draft", value: "DRAFT" },
           { label: "Issued", value: "ISSUED" },
           { label: "Signed", value: "SIGNED" },
-          { label: "Partially Delivered", value: "PARTIALLY_DELIVERED" },
           { label: "Completed", value: "COMPLETED" },
           { label: "Cancelled", value: "CANCELLED" },
         ]}

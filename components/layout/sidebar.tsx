@@ -179,7 +179,6 @@ export default function Sidebar({ user }: SidebarProps) {
                   width: "42px",
                   height: "42px",
                   borderRadius: "50%",
-                  background: "white",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
@@ -210,7 +209,6 @@ export default function Sidebar({ user }: SidebarProps) {
                   width: "52px",
                   height: "52px",
                   borderRadius: "50%",
-                  background: "white",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
@@ -369,9 +367,9 @@ export default function Sidebar({ user }: SidebarProps) {
                                   href={sub.href}
                                   tabIndex={active ? 0 : -1}
                                   className={`sidebar-submenu-link ${pathname === sub.href ||
-                                      pathname.startsWith(sub.href + "/")
-                                      ? "active"
-                                      : ""
+                                    pathname.startsWith(sub.href + "/")
+                                    ? "active"
+                                    : ""
                                     } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400`}
                                 >
                                   {sub.label}

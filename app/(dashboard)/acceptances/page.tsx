@@ -8,6 +8,7 @@ import DataTable from "@/components/ui/data-table";
 import ModifiedDateCell from "@/components/ui/modified-date-cell";
 import FormModal from "@/components/ui/form-modal";
 import StatusBadge from "@/components/ui/status-badge";
+import ExpandablePurposeCell from "@/components/ui/expandable-purpose-cell";
 import { toast } from "sonner";
 
 const STATUS_COLORS: Record<string, { bg: string; color: string; icon: React.ReactNode }> = {
@@ -26,8 +27,8 @@ interface Acceptance {
     poNumber: string;
     supplier: { name: string };
     prId?: string | null;
-    pr?: { id?: string };
-    abstract?: { rfq?: { prId?: string; pr?: { id?: string } } };
+    pr?: { id?: string; purpose?: string | null } | null;
+    abstract?: { purpose?: string | null; rfq?: { prId?: string; pr?: { id?: string; purpose?: string | null } | null } | null } | null;
   };
   status: string;
   lastModifiedBy?: string | null;
@@ -76,41 +77,43 @@ export default function AcceptancesPage() {
 
   const columns = [
     {
-      key: "airNumber",
-      label: "AIR Number",
-      width: "20%",
-      render: (row: Acceptance) => (
-        <Link
-          href={row.poId ? `/acceptances/hub/${row.poId}` : `/acceptances/${row.id}`}
-          className="inline-flex items-center font-bold font-mono text-sm text-blue-600 hover:text-blue-700 hover:underline whitespace-nowrap"
-        >
-          <span className="whitespace-nowrap">{row.airNumber || row.AIRNumber || "Draft (No Number)"}</span>
-        </Link>
-      ),
-    },
-    {
       key: "poNumber",
       label: "PO Number",
-      width: "16%",
+      width: "140px",
       render: (row: Acceptance) => (
         row.po?.poNumber && row.poId ? (
           <Link
             href={`/purchase-orders/${row.poId}`}
-            className="inline-flex items-center font-medium font-mono text-xs text-blue-600 hover:text-blue-700 hover:underline whitespace-nowrap"
+            className="inline-flex items-center font-bold font-mono text-sm text-blue-600 hover:text-blue-700 hover:underline whitespace-nowrap"
           >
             <span className="whitespace-nowrap">{row.po.poNumber}</span>
           </Link>
         ) : (
-          <div style={{ fontWeight: "600", color: "#1e293b", fontSize: "0.875rem" }} className="whitespace-nowrap">
+          <div style={{ fontWeight: "700", color: "#1e293b", fontSize: "0.875rem" }} className="whitespace-nowrap">
             {row.po?.poNumber || <span style={{ color: "#94a3b8", fontStyle: "italic", fontWeight: 400 }}>No. not yet assigned</span>}
           </div>
         )
       ),
     },
     {
+      key: "purpose",
+      label: "Purpose",
+      align: "left",
+      render: (row: Acceptance) => (
+        <ExpandablePurposeCell
+          text={
+            row.po?.pr?.purpose ||
+            row.po?.abstract?.rfq?.pr?.purpose ||
+            row.po?.abstract?.purpose
+          }
+          fallback="N/A"
+        />
+      ),
+    },
+    {
       key: "supplier",
       label: "Supplier",
-      width: "22%",
+      width: "300px",
       align: "left",
       render: (row: Acceptance) => (
         <div style={{ fontSize: "0.875rem", color: "#334155", fontWeight: 500 }}>
@@ -121,7 +124,7 @@ export default function AcceptancesPage() {
     {
       key: "status",
       label: "Status",
-      width: "14%",
+      width: "130px",
       align: "left",
       render: (row: Acceptance) => <StatusBadge status={row.status} />,
     },
@@ -140,6 +143,28 @@ export default function AcceptancesPage() {
     }
   ];
 
+  const handleDelete = async (row: Acceptance) => {
+    const res = await fetch(`/api/acceptances/${row.id}`, { method: "DELETE" });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error || "Failed to delete acceptance");
+    }
+    setRefreshKey((k) => k + 1);
+  };
+
+  const handleBulkDelete = async (rows: Acceptance[]) => {
+    await Promise.all(
+      rows.map(async (row) => {
+        const res = await fetch(`/api/acceptances/${row.id}`, { method: "DELETE" });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.error || "Failed to delete selected acceptance");
+        }
+      })
+    );
+    setRefreshKey((k) => k + 1);
+  };
+
   return (
     <div>
       <DataTable<Acceptance>
@@ -152,6 +177,12 @@ export default function AcceptancesPage() {
         onAdd={openAddModal}
         onEdit={(row) => router.push(`/acceptances/hub/${row.poId}`)}
         editLabel="Open"
+        onDelete={handleDelete}
+        onBulkDelete={handleBulkDelete}
+        deleteModalTitle="Delete Acceptance & Inspection Report?"
+        deleteModalMessage="This will permanently delete this Acceptance & Inspection Report."
+        deleteConfirmText="Delete"
+        deleteSuccessToast="Acceptance report deleted successfully"
         customActions={[
           {
             label: "Open Folder",
@@ -174,7 +205,7 @@ export default function AcceptancesPage() {
         filterTabs={[
           { label: "All", value: null },
           { label: "Draft", value: "DRAFT" },
-          { label: "Partial", value: "PARTIAL" },
+          { label: "Partially Delivered", value: "PARTIAL" },
           { label: "Completed", value: "COMPLETED" },
         ]}
         dateFilterKey="updatedAt"

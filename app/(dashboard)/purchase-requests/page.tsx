@@ -41,7 +41,7 @@ export default function PurchaseRequestsPage() {
             href={`/purchase-requests/${row.id}`}
             className="inline-flex items-center font-bold font-mono text-sm text-blue-600 hover:text-blue-700 hover:underline"
           >
-            <span>{row.prNumber || "Draft (No Number)"}</span>
+            <span>{row.prNumber || "No. not yet assigned"}</span>
           </Link>
           <div className="flex flex-wrap gap-1">
             {row.requestType === "JOB" && (

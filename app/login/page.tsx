@@ -24,7 +24,7 @@ function LoginForm() {
 
   const idleMessage =
     !error && searchParams.get("reason") === "idle"
-      ? "Your session expired after 30 minutes of inactivity. Please sign in again."
+      ? "Your session expired after 8 hours of inactivity. Please sign in again."
       : "";
   const displayError = error || idleMessage;
 

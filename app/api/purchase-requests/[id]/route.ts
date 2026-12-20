@@ -67,6 +67,43 @@ export async function PATCH(
 
     const body = await req.json();
 
+    if (body.action === "ASSIGN_FUND_SOURCE") {
+      const targetFundSourceId =
+        typeof body.fundSourceId === "string" && body.fundSourceId.trim()
+          ? body.fundSourceId.trim()
+          : null;
+
+      const fundSource = targetFundSourceId
+        ? await prisma.fundSource.findUnique({ where: { id: targetFundSourceId } })
+        : null;
+
+      if (targetFundSourceId && !fundSource) {
+        return NextResponse.json({ error: "Fund source not found" }, { status: 404 });
+      }
+
+      const updatedPr = await prisma.purchaseRequest.update({
+        where: { id },
+        data: { fundSourceId: targetFundSourceId },
+        include: { fundSource: true },
+      });
+
+      if (user?.id) {
+        await prisma.documentAuditLog.create({
+          data: {
+            documentType: "PR",
+            documentId: id,
+            action: "UPDATE",
+            userId: user.id,
+            notes: fundSource
+              ? `Assigned fund source: ${fundSource.name}`
+              : "Cleared fund source",
+          },
+        });
+      }
+
+      return NextResponse.json(updatedPr);
+    }
+
     // Full update is allowed indefinitely (unlocked in UI)
 
     const parseResult = purchaseRequestSchema.safeParse(body);

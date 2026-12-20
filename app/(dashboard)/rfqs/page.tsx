@@ -651,7 +651,7 @@ export default function RFQPage() {
                           href={`/rfqs/${rfq.id}`}
                           className="inline-flex items-center font-bold font-mono text-sm text-blue-600 hover:text-blue-700 hover:underline"
                         >
-                          <span>{rfq.rfqNumber || "Draft (No Number)"}</span>
+                          <span>{rfq.rfqNumber || "No. not yet assigned"}</span>
                         </Link>
                       </td>
 

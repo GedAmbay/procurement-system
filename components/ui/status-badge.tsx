@@ -27,6 +27,8 @@ export function formatStatusLabel(status: string | boolean | null | undefined): 
       return "Partially Delivered";
     case "APPROVED":
       return "Approved";
+    case "PAID":
+      return "Paid";
     case "SUBMITTED":
       return "Submitted";
     case "FOR_SIGNING":
@@ -59,15 +61,15 @@ export default function StatusBadge({ status, label, className = "" }: StatusBad
     // Amber / Warning
     badgeStyle = "bg-amber-100/90 text-amber-800";
     dotStyle = "bg-amber-500";
-  } else if (["ISSUED", "SUBMITTED", "IN_PROGRESS", "PARTIAL", "PARTIALLY_DELIVERED"].includes(normalized)) {
-    // Blue / Info
-    badgeStyle = "bg-blue-100/90 text-blue-800";
-    dotStyle = "bg-blue-600";
+  } else if (["ISSUED", "SUBMITTED", "IN_PROGRESS", "PARTIAL", "PARTIALLY_DELIVERED", "FOR_RFQ"].includes(normalized)) {
+    // Sky Blue / Info (using sky because theme overrides --color-blue-* to dark navy)
+    badgeStyle = "bg-sky-100/90 text-sky-800";
+    dotStyle = "bg-sky-600";
   } else if (["SIGNED", "FOR_SIGNING", "APPROVED"].includes(normalized)) {
     // Indigo / Violet
     badgeStyle = "bg-indigo-100/90 text-indigo-800";
     dotStyle = "bg-indigo-600";
-  } else if (["COMPLETED", "ACTIVE", "DELIVERED", "AWARDED"].includes(normalized)) {
+  } else if (["COMPLETED", "ACTIVE", "DELIVERED", "AWARDED", "PAID"].includes(normalized)) {
     // Emerald / Success
     badgeStyle = "bg-emerald-100/90 text-emerald-800";
     dotStyle = "bg-emerald-600";

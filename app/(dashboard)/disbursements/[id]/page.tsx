@@ -782,7 +782,6 @@ export default function DisbursementEditorPage() {
                   disabled={isDisabled}
                   value={obrData.particularsSigName}
                   onChange={(e) => updateObr("particularsSigName", e.target.value)}
-                  placeholder="e.g. GENEROSA C. CONDEZ, PhD."
                   className="form-input w-full text-xs bg-white"
                 />
               </div>
@@ -796,7 +795,6 @@ export default function DisbursementEditorPage() {
                   disabled={isDisabled}
                   value={obrData.particularsSigPosition}
                   onChange={(e) => updateObr("particularsSigPosition", e.target.value)}
-                  placeholder="e.g. PSDS"
                   className="form-input w-full text-xs bg-white"
                 />
               </div>

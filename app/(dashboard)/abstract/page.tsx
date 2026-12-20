@@ -56,7 +56,7 @@ export default function abstractPage() {
           href={`/abstract/${row.id}`}
           className="inline-flex items-center font-bold font-mono text-sm text-blue-600 hover:text-blue-700 hover:underline"
         >
-          <span>{row.rfq?.pr?.prNumber || row.abstractNumber || "Draft (No Number)"}</span>
+          <span>{row.rfq?.pr?.prNumber || row.abstractNumber || "No. not yet assigned"}</span>
         </Link>
       ),
       width: "160px",

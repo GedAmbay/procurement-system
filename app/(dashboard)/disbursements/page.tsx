@@ -194,6 +194,32 @@ export default function DisbursementsPage() {
     },
   ];
 
+  const handleDelete = async (row: DisbursementRow) => {
+    const res = await fetch(`/api/disbursements/${row.id}`, {
+      method: "DELETE",
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error || "Failed to delete DV & OBR");
+    }
+    setRefreshKey((k) => k + 1);
+  };
+
+  const handleBulkDelete = async (rows: DisbursementRow[]) => {
+    await Promise.all(
+      rows.map(async (row) => {
+        const res = await fetch(`/api/disbursements/${row.id}`, {
+          method: "DELETE",
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.error || "Failed to delete selected DV & OBR");
+        }
+      })
+    );
+    setRefreshKey((k) => k + 1);
+  };
+
   return (
     <div className="space-y-6">
       <DataTable<DisbursementRow>
@@ -208,6 +234,12 @@ export default function DisbursementsPage() {
         onEdit={(row) => router.push(`/disbursements/${row.id}`)}
         editLabel="Open Editor"
         onRowDoubleClick={(row) => router.push(`/disbursements/${row.id}`)}
+        onDelete={handleDelete}
+        onBulkDelete={handleBulkDelete}
+        deleteModalTitle="Delete DV & OBR?"
+        deleteModalMessage="This will permanently delete both the Disbursement Voucher and its paired Obligation Request."
+        deleteConfirmText="Delete"
+        deleteSuccessToast="DV & OBR deleted successfully"
         customActions={[
           {
             label: "DV",
