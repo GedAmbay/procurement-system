@@ -219,33 +219,18 @@ export default function FolderView({ folderData, stages }: FolderViewProps) {
   const [showActionsMenu, setShowActionsMenu] = useState(false);
   const [showTimelineModal, setShowTimelineModal] = useState(false);
   const [showFundModal, setShowFundModal] = useState(false);
-  const [fundSources, setFundSources] = useState<{ id: string; name: string; code: string }[]>([]);
-  const [loadingFundSources, setLoadingFundSources] = useState(false);
   const [savingFundSource, setSavingFundSource] = useState(false);
   const [assignedFundSource, setAssignedFundSource] = useState<{ id: string; name: string } | null>(
     folderData.fundSource || null
   );
-  const [selectedFundSourceId, setSelectedFundSourceId] = useState<string>(
-    folderData.fundSource?.id || ""
+  const [fundSourceInput, setFundSourceInput] = useState<string>(
+    folderData.fundSource?.name || ""
   );
   const actionsMenuRef = useRef<HTMLDivElement>(null);
 
-  const openFundSourceModal = async () => {
-    setSelectedFundSourceId(assignedFundSource?.id || "");
+  const openFundSourceModal = () => {
+    setFundSourceInput(assignedFundSource?.name || "");
     setShowFundModal(true);
-    if (fundSources.length === 0) {
-      setLoadingFundSources(true);
-      try {
-        const res = await fetch("/api/fund-sources");
-        if (!res.ok) throw new Error();
-        const data = await res.json();
-        setFundSources(Array.isArray(data) ? data : []);
-      } catch {
-        toast.error("Failed to load fund sources");
-      } finally {
-        setLoadingFundSources(false);
-      }
-    }
   };
 
   const handleAssignFundSource = async (e: React.FormEvent) => {
@@ -257,7 +242,7 @@ export default function FolderView({ folderData, stages }: FolderViewProps) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           action: "ASSIGN_FUND_SOURCE",
-          fundSourceId: selectedFundSourceId || null,
+          fundSourceName: fundSourceInput.trim(),
         }),
       });
       if (!res.ok) {
@@ -411,7 +396,7 @@ export default function FolderView({ folderData, stages }: FolderViewProps) {
       {/* Breadcrumb */}
       <nav className="flex flex-wrap items-center gap-2 text-sm font-medium text-slate-500">
         <Link href="/archives" className="transition hover:text-blue-600">
-          Archives
+          Procurement Folders
         </Link>
         <ChevronRight size={14} className="text-slate-400" />
         <Link
@@ -1091,24 +1076,17 @@ export default function FolderView({ folderData, stages }: FolderViewProps) {
             <form onSubmit={handleAssignFundSource} className="p-5 space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                  Fund Source
+                  Source of Fund
                 </label>
-                {loadingFundSources ? (
-                  <div className="text-xs text-slate-500 py-2">Loading fund sources...</div>
-                ) : (
-                  <select
-                    value={selectedFundSourceId}
-                    onChange={(e) => setSelectedFundSourceId(e.target.value)}
-                    className="form-select w-full text-sm bg-white"
-                  >
-                    <option value="">— Unassigned —</option>
-                    {fundSources.map((fs) => (
-                      <option key={fs.id} value={fs.id}>
-                        {fs.name} {fs.code ? `(${fs.code})` : ""}
-                      </option>
-                    ))}
-                  </select>
-                )}
+                <input
+                  type="text"
+                  autoComplete="off"
+                  value={fundSourceInput}
+                  onChange={(e) => setFundSourceInput(e.target.value)}
+                  placeholder="Type source of fund (leave blank to clear)"
+                  className="form-input w-full text-sm bg-white"
+                  autoFocus
+                />
               </div>
 
               <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
@@ -1122,10 +1100,10 @@ export default function FolderView({ folderData, stages }: FolderViewProps) {
                 </button>
                 <button
                   type="submit"
-                  disabled={savingFundSource || loadingFundSources}
+                  disabled={savingFundSource}
                   className="btn btn-primary text-xs"
                 >
-                  {savingFundSource ? "Saving..." : "Save Fund Source"}
+                  {savingFundSource ? "Saving..." : "Save Source of Fund"}
                 </button>
               </div>
             </form>

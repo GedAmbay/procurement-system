@@ -31,13 +31,13 @@ const navItems = [
   {
     section: "Procurement",
     items: [
+      { label: "Procurement Folders", href: "/archives", icon: Archive, roles: [] },
       { label: "Purchase Requests", href: "/purchase-requests", icon: ShoppingCart, roles: [] },
       { label: "Requests for Quotation", href: "/rfqs", icon: FileText, roles: [] },
       { label: "Abstract", href: "/abstract", icon: ClipboardList, roles: [] },
       { label: "Purchase Orders", href: "/purchase-orders", icon: Package, roles: [] },
       { label: "Acceptance & Inspection", href: "/acceptances", icon: CheckSquare, roles: [] },
       { label: "DV | OBR", href: "/disbursements", icon: ReceiptText, roles: [] },
-      { label: "Archives", href: "/archives", icon: Archive, roles: [] },
     ],
   },
   {

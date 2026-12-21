@@ -22,6 +22,7 @@ import {
 import { toast } from "sonner";
 import LoaderWave from "@/components/ui/loader-wave";
 import CustomSelect from "@/components/ui/custom-select";
+import FormModal from "@/components/ui/form-modal";
 import {
   Button,
   StatusPill,
@@ -48,6 +49,7 @@ export default function AbstractHubPage() {
   const [selectedNewSupplier, setSelectedNewSupplier] = useState("");
   const [addingSupplier, setAddingSupplier] = useState(false);
   const [showAddSupplier, setShowAddSupplier] = useState(false);
+  const [showNewSupplierModal, setShowNewSupplierModal] = useState(false);
   const [updatingQuotationId, setUpdatingQuotationId] = useState<string | null>(null);
 
   // Finalize Modal State
@@ -108,6 +110,42 @@ export default function AbstractHubPage() {
     } finally {
       setAddingSupplier(false);
     }
+  };
+
+  const handleCreateNewSupplier = async (data: Record<string, string>) => {
+    const res = await fetch("/api/suppliers", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error || "Failed to create supplier");
+    }
+    const created = await res.json();
+    setAllSuppliers((prev) => [...prev, created]);
+
+    // Also add directly to this Abstract's RFQ if slots remain
+    if (abstract?.rfq && quotations.length < 3) {
+      const qRes = await fetch(`/api/rfqs/${abstract.rfq.id}/quotations`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ supplierId: created.id }),
+      });
+      if (qRes.ok) {
+        toast.success(`Supplier "${created.name}" created and added to Abstract`);
+        setShowAddSupplier(false);
+        setSelectedNewSupplier("");
+        await fetchData();
+      } else {
+        setSelectedNewSupplier(created.id);
+        toast.success(`Supplier "${created.name}" created`);
+      }
+    } else {
+      setSelectedNewSupplier(created.id);
+      toast.success(`Supplier "${created.name}" created`);
+    }
+    setShowNewSupplierModal(false);
   };
 
   const handleMarkNoBid = async (quotationId: string, supplierName: string) => {
@@ -407,10 +445,9 @@ export default function AbstractHubPage() {
         <StatTile
           label="Lowest Bid So Far"
           badge={
-            <StatusPill
-              variant={evaluation.isProvisional ? "provisional" : "returned"}
-              label={evaluation.isProvisional ? "Provisional" : "Final"}
-            />
+            !evaluation.isProvisional ? (
+              <StatusPill variant="returned" label="Final" />
+            ) : undefined
           }
           value={
             evaluation.lowestBidder ? (
@@ -469,26 +506,41 @@ export default function AbstractHubPage() {
           <div className="w-full sm:flex-1">
             <CustomSelect
               value={selectedNewSupplier}
-              onChange={(val) => setSelectedNewSupplier(val)}
-              options={availableSuppliers.map((s) => ({
-                value: s.id,
-                label: s.name,
-                sublabel: s.address || undefined,
-              }))}
+              onChange={(val) => {
+                if (val === "__ADD_NEW__") {
+                  setShowNewSupplierModal(true);
+                  return;
+                }
+                setSelectedNewSupplier(val);
+              }}
+              options={[
+                {
+                  value: "__ADD_NEW__",
+                  label: "+ Add New Supplier",
+                },
+                ...availableSuppliers.map((s) => ({
+                  value: s.id,
+                  label: s.name,
+                  sublabel: s.address || undefined,
+                })),
+              ]}
               placeholder="— Select a supplier to add (up to 3) —"
             />
           </div>
           <Button
             size="md"
             variant="primary"
+            className="shrink-0 whitespace-nowrap"
+            icon={
+              addingSupplier ? (
+                <Loader2 size={16} className="animate-spin" />
+              ) : (
+                <Plus size={16} />
+              )
+            }
             disabled={!selectedNewSupplier || addingSupplier}
             onClick={addSupplier}
           >
-            {addingSupplier ? (
-              <Loader2 size={16} className="animate-spin" />
-            ) : (
-              <Plus size={16} />
-            )}
             Add
           </Button>
         </div>
@@ -847,6 +899,47 @@ export default function AbstractHubPage() {
             </div>
           </div>
         </ModalPortal>
+      )}
+
+      {showNewSupplierModal && (
+        <FormModal
+          title="Add New Supplier"
+          fields={[
+            {
+              key: "name",
+              label: "Supplier / Company Name",
+              required: true,
+            },
+            {
+              key: "address",
+              label: "Business Address",
+              type: "textarea",
+              placeholder: "Street, City, Province",
+              rows: 2,
+            },
+            {
+              key: "contactPerson",
+              label: "Contact Person",
+              placeholder: "Full name",
+            },
+            {
+              key: "contactNumber",
+              label: "Contact Number",
+              placeholder: "e.g., 09171234567",
+              halfWidth: true,
+            },
+            {
+              key: "email",
+              label: "Email Address",
+              type: "email",
+              placeholder: "supplier@example.com",
+              halfWidth: true,
+            },
+          ]}
+          onClose={() => setShowNewSupplierModal(false)}
+          onSubmit={handleCreateNewSupplier}
+          submitLabel="Add Supplier"
+        />
       )}
     </div>
   );

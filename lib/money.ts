@@ -284,7 +284,7 @@ export function evaluateAbstractBids(
   if (pendingCount > 0) {
     const pendingNames = pending.map((p) => p.supplierName).join(", ");
     warningMessages.push(
-      `The ranking is provisional. ${pendingNames} ${
+      `${pendingNames} ${
         pending.length === 1 ? "has" : "have"
       } not returned their quotations, so the lowest bid can still change.`
     );

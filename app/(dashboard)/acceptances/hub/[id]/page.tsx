@@ -498,7 +498,7 @@ export default function DeliveryHubPage() {
           disabled={openingReport}
           onClick={handlePrintAcceptanceReport}
         >
-          Print Acceptance Report
+          Open Acceptance
         </Button>
       </div>
 
@@ -577,11 +577,10 @@ export default function DeliveryHubPage() {
                   role="tab"
                   aria-selected={view === "items"}
                   onClick={() => setView("items")}
-                  className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1e2d4a] ${
-                    view === "items"
-                      ? "bg-white text-slate-900 shadow-2xs"
-                      : "text-slate-600 hover:text-slate-900"
-                  }`}
+                  className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1e2d4a] ${view === "items"
+                    ? "bg-white text-slate-900 shadow-2xs"
+                    : "text-slate-600 hover:text-slate-900"
+                    }`}
                 >
                   By item · {summary.totalItems}
                 </button>
@@ -590,11 +589,10 @@ export default function DeliveryHubPage() {
                   role="tab"
                   aria-selected={view === "dates"}
                   onClick={() => setView("dates")}
-                  className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1e2d4a] ${
-                    view === "dates"
-                      ? "bg-white text-slate-900 shadow-2xs"
-                      : "text-slate-600 hover:text-slate-900"
-                  }`}
+                  className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1e2d4a] ${view === "dates"
+                    ? "bg-white text-slate-900 shadow-2xs"
+                    : "text-slate-600 hover:text-slate-900"
+                    }`}
                 >
                   By date · {summary.deliveryDatesCount}
                 </button>
@@ -672,11 +670,10 @@ export default function DeliveryHubPage() {
                         setStatusFilter(chip.key);
                         setPage(1);
                       }}
-                      className={`px-2.5 py-1 rounded-full text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1e2d4a] ${
-                        active
-                          ? "bg-[#1e2d4a] text-white"
-                          : "bg-slate-100 text-slate-700 hover:bg-slate-200"
-                      }`}
+                      className={`px-2.5 py-1 rounded-full text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1e2d4a] ${active
+                        ? "bg-[#1e2d4a] text-white"
+                        : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                        }`}
                     >
                       {chip.label} · {chip.count}
                     </button>
@@ -747,9 +744,8 @@ export default function DeliveryHubPage() {
                     max={getTodayYMD()}
                     value={batchDate}
                     onChange={(e) => setBatchDate(e.target.value)}
-                    className={`h-8 px-2.5 rounded-lg border bg-white text-xs font-semibold text-slate-900 outline-none focus-visible:ring-2 focus-visible:ring-white ${
-                      batchSubmitAttempted && !batchSummary.isDateValid ? "border-red-400" : "border-emerald-700"
-                    }`}
+                    className={`h-8 px-2.5 rounded-lg border bg-white text-xs font-semibold text-slate-900 outline-none focus-visible:ring-2 focus-visible:ring-white ${batchSubmitAttempted && !batchSummary.isDateValid ? "border-red-400" : "border-emerald-700"
+                      }`}
                   />
                 </div>
 
@@ -829,9 +825,8 @@ export default function DeliveryHubPage() {
                         return (
                           <tr
                             key={item.id}
-                            className={`h-[46px] transition-colors ${
-                              isChecked ? "bg-emerald-50/50" : "hover:bg-slate-50/80"
-                            }`}
+                            className={`h-[46px] transition-colors ${isChecked ? "bg-emerald-50/50" : "hover:bg-slate-50/80"
+                              }`}
                           >
                             <td className="px-3 text-center">
                               <input
@@ -899,11 +894,10 @@ export default function DeliveryHubPage() {
                                       onKeyDown={(e) => handleReceiveKeyDown(e, idxInPage)}
                                       placeholder="0"
                                       aria-invalid={Boolean(qtyError)}
-                                      className={`w-16 h-7 px-1.5 text-right text-xs font-semibold rounded border bg-white text-slate-900 outline-none focus-visible:ring-2 ${
-                                        qtyError
-                                          ? "border-red-500 focus-visible:ring-red-500"
-                                          : "border-slate-300 focus-visible:ring-[#1e2d4a]"
-                                      }`}
+                                      className={`w-16 h-7 px-1.5 text-right text-xs font-semibold rounded border bg-white text-slate-900 outline-none focus-visible:ring-2 ${qtyError
+                                        ? "border-red-500 focus-visible:ring-red-500"
+                                        : "border-slate-300 focus-visible:ring-[#1e2d4a]"
+                                        }`}
                                     />
                                     <button
                                       type="button"

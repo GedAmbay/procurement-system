@@ -92,7 +92,7 @@ export default function OfficeArchivePage() {
     <div>
       {/* Breadcrumb */}
       <div style={{ display: "flex", gap: "0.5rem", alignItems: "center", marginBottom: "1.5rem", fontSize: "0.875rem", fontWeight: 600, paddingLeft: "0.5rem" }}>
-        <Link href={`/archives?year=${year}`} style={{ color: "#64748b", textDecoration: "none" }}>Archives</Link>
+        <Link href={`/archives?year=${year}`} style={{ color: "#64748b", textDecoration: "none" }}>Procurement Folders</Link>
         <ChevronRight size={14} color="#94a3b8" />
         <span style={{ color: "#1e293b" }}>{officeName}</span>
       </div>

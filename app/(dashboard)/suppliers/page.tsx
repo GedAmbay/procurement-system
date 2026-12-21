@@ -24,24 +24,37 @@ const columns = [
     key: "name",
     label: "Supplier Name",
     render: (row: Supplier) => (
-      <div>
-        <div style={{ fontWeight: "600", color: "#0f172a" }}>{row.name}</div>
-        {row.philgepsNo && <div style={{ fontSize: "0.75rem", color: "#94a3b8" }}>PhilGEPS: {row.philgepsNo}</div>}
-      </div>
+      <div style={{ fontWeight: "600", color: "#0f172a" }}>{row.name}</div>
     ),
-    width: "350px",
+    width: "260px",
   },
   {
     key: "contactPerson",
     label: "Contact Person",
     render: (row: Supplier) => (
+      <span style={{ fontSize: "0.875rem", color: "#334155" }}>{row.contactPerson || "—"}</span>
+    ),
+    width: "180px",
+  },
+  {
+    key: "contactDetails",
+    label: "Contact Details",
+    render: (row: Supplier) => (
       <div>
-        <div style={{ fontSize: "0.875rem" }}>{row.contactPerson ?? "—"}</div>
-        {row.contactNumber && <div style={{ fontSize: "0.75rem", color: "#94a3b8" }}>{row.contactNumber}</div>}
-        {row.email && <div style={{ fontSize: "0.75rem", color: "#64748b" }}>{row.email}</div>}
+        {row.contactNumber && (
+          <div style={{ fontSize: "0.8125rem", color: "#334155", fontFamily: "monospace" }}>
+            {row.contactNumber}
+          </div>
+        )}
+        {row.email && (
+          <div style={{ fontSize: "0.75rem", color: "#64748b" }}>{row.email}</div>
+        )}
+        {!row.contactNumber && !row.email && (
+          <span style={{ fontSize: "0.8125rem", color: "#94a3b8" }}>—</span>
+        )}
       </div>
     ),
-    width: "250px"
+    width: "220px",
   },
   {
     key: "address",
@@ -51,9 +64,7 @@ const columns = [
 ];
 
 const supplierFields = [
-  { key: "name", label: "Supplier / Company Name", required: true, placeholder: "e.g., ABC Medical Supplies Corp." },
-  { key: "philgepsNo", label: "PhilGEPS Registration No.", placeholder: "e.g., PH-2024-001", halfWidth: true },
-  { key: "tin", label: "TIN (Tax Identification No.)", placeholder: "e.g., 123-456-789-000", halfWidth: true },
+  { key: "name", label: "Supplier / Company Name", required: true, },
   { key: "address", label: "Business Address", type: "textarea" as const, placeholder: "Street, City, Province", rows: 2 },
   { key: "contactPerson", label: "Contact Person", placeholder: "Full name" },
   { key: "contactNumber", label: "Contact Number", placeholder: "e.g., 09171234567", halfWidth: true },

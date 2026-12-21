@@ -113,7 +113,7 @@ export default function FormModal({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", minHeight: 0, flex: 1 }}>
+        <form onSubmit={handleSubmit} autoComplete="off" style={{ display: "flex", flexDirection: "column", minHeight: 0, flex: 1 }}>
           <div
             style={{
               display: "grid",
@@ -185,6 +185,7 @@ export default function FormModal({
                       {field.type === "textarea" ? (
                         <textarea
                           id={inputId}
+                          autoComplete="off"
                           value={value}
                           onFocus={() => setFocusedKey(field.key)}
                           onBlur={() => setFocusedKey((prev) => (prev === field.key ? null : prev))}
@@ -202,6 +203,7 @@ export default function FormModal({
                         <input
                           id={inputId}
                           type={field.type ?? "text"}
+                          autoComplete="off"
                           value={value}
                           onFocus={() => setFocusedKey(field.key)}
                           onBlur={() => setFocusedKey((prev) => (prev === field.key ? null : prev))}

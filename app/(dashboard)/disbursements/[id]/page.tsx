@@ -341,54 +341,51 @@ export default function DisbursementEditorPage() {
       style={{ height: "calc(var(--full-vh) - 88px)" }}
     >
       {/* Top Header Card */}
-      <div className="no-print bg-white rounded-2xl shadow-sm border border-slate-200/60 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 z-10 shrink-0">
+      <div className="no-print bg-white rounded-2xl shadow-sm border border-slate-200/60 px-5 py-3 flex flex-wrap items-center justify-between gap-3 z-10 shrink-0">
         <div className="flex items-center gap-3 min-w-0">
           <button
             type="button"
             onClick={() => router.push("/disbursements")}
-            aria-label="Back to DV & OBR List"
+            aria-label="Back to DV | OBR List"
             className="w-9 h-9 rounded-full border border-slate-200 bg-white hover:bg-slate-50 flex items-center justify-center text-slate-600 transition-colors shadow-sm shrink-0"
           >
             <ArrowLeft size={18} />
           </button>
 
-          <div className="min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-sm sm:text-base font-bold text-slate-900 truncate">
-                DV {dvData.dvNumber || "Draft"} &amp; OBR {obrData.obrNumber || "Draft"}
-              </h1>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200 whitespace-nowrap">
-                {tax.config.shortLabel}
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <h2 className="text-lg font-bold text-slate-800">
+              {activeDoc === "DV" ? "Disbursement Voucher" : "Obligation Request"}
+            </h2>
+            {isDisabled ? (
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800">
+                <Lock size={12} className="text-emerald-700" />
+                {status}
               </span>
-              {isDirty && (
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800 whitespace-nowrap">
-                  Unsaved changes
+            ) : (
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-100 text-amber-800">
+                {status}
+              </span>
+            )}
+            {record.updatedAt && (
+              <span className="flex items-center gap-1.5 text-xs text-slate-500 font-medium">
+                {!isDisabled && <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block" />}
+                <span>
+                  Saved on{" "}
+                  {new Date(record.updatedAt).toLocaleDateString("en-US", {
+                    month: "short",
+                    day: "numeric",
+                  })}
                 </span>
-              )}
-            </div>
-            <div className="flex items-center gap-3 text-[11px] text-slate-500 mt-0.5">
-              {record.po && (
-                <Link
-                  href={`/purchase-orders/${record.poId}`}
-                  className="inline-flex items-center gap-1 text-blue-600 hover:underline font-medium"
-                >
-                  PO: {record.po.poNumber || "Draft PO"}
-                  <ExternalLink size={10} />
-                </Link>
-              )}
-              {prId && (
-                <Link
-                  href={`/procurement-folders/${prId}`}
-                  className="inline-flex items-center gap-1 text-slate-600 hover:text-blue-600 hover:underline"
-                >
-                  <FolderOpen size={11} />
-                  Folder
-                </Link>
-              )}
-              {record.lastModifiedBy && (
-                <span className="hidden sm:inline">Last modified by {record.lastModifiedBy}</span>
-              )}
-            </div>
+                {record.lastModifiedBy && (
+                  <>
+                    <span className="text-slate-300">•</span>
+                    <span className="text-slate-600 font-medium">
+                      by <strong className="font-semibold text-slate-700">{record.lastModifiedBy}</strong>
+                    </span>
+                  </>
+                )}
+              </span>
+            )}
           </div>
         </div>
 
@@ -423,6 +420,18 @@ export default function DisbursementEditorPage() {
 
         {/* Right Actions */}
         <div className="flex items-center gap-2">
+          {prId && (
+            <>
+              <Link
+                href={`/procurement-folders/${prId}`}
+                className="flex items-center gap-1.5 text-slate-700 hover:text-slate-900 font-medium text-sm px-3 py-1.5 rounded-lg hover:bg-slate-100 transition-colors"
+              >
+                <FolderOpen size={16} className="text-blue-600" />
+                <span>Folder</span>
+              </Link>
+              <div className="h-5 w-px bg-slate-200 mx-1" />
+            </>
+          )}
           {status !== "DRAFT" && (
             <button
               type="button"

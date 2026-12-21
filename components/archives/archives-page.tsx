@@ -212,7 +212,7 @@ export function ArchivesPage({
       <header className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#0f172a] tracking-tight">
-            Department archives
+            Procurement Folders
           </h1>
           <p className="text-sm text-[#5b6b82] mt-1">
             Browse procurement folders by office

@@ -68,22 +68,34 @@ export async function PATCH(
     const body = await req.json();
 
     if (body.action === "ASSIGN_FUND_SOURCE") {
-      const targetFundSourceId =
-        typeof body.fundSourceId === "string" && body.fundSourceId.trim()
-          ? body.fundSourceId.trim()
-          : null;
+      const fundSourceName =
+        typeof body.fundSourceName === "string" ? body.fundSourceName.trim() : "";
 
-      const fundSource = targetFundSourceId
-        ? await prisma.fundSource.findUnique({ where: { id: targetFundSourceId } })
-        : null;
-
-      if (targetFundSourceId && !fundSource) {
-        return NextResponse.json({ error: "Fund source not found" }, { status: 404 });
+      let fundSource = null;
+      if (fundSourceName) {
+        fundSource = await prisma.fundSource.findFirst({
+          where: { name: { equals: fundSourceName, mode: "insensitive" } },
+        });
+        if (!fundSource) {
+          const slug = fundSourceName
+            .toUpperCase()
+            .replace(/[^A-Z0-9]+/g, "-")
+            .replace(/^-|-$/g, "")
+            .slice(0, 20);
+          const uniqueCode = `${slug || "FUND"}-${Date.now().toString().slice(-4)}`;
+          fundSource = await prisma.fundSource.create({
+            data: {
+              name: fundSourceName,
+              code: uniqueCode,
+              fiscalYear: pr.fiscalYear,
+            },
+          });
+        }
       }
 
       const updatedPr = await prisma.purchaseRequest.update({
         where: { id },
-        data: { fundSourceId: targetFundSourceId },
+        data: { fundSourceId: fundSource ? fundSource.id : null },
         include: { fundSource: true },
       });
 

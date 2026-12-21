@@ -18,7 +18,7 @@ const pageTitles: Record<string, string> = {
   "/audit-log": "Audit Trail",
   "/acceptances": "Acceptance & Inspection",
   "/disbursements": "DV & OBR",
-  "/archives": "Archives",
+  "/archives": "Procurement Folders",
 };
 
 export default function Breadcrumb() {

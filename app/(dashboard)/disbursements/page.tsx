@@ -107,12 +107,13 @@ export default function DisbursementsPage() {
         row.po?.poNumber ? (
           <Link
             href={`/purchase-orders/${row.poId}`}
-            className="inline-flex items-center font-bold font-mono text-xs text-blue-600 hover:text-blue-700 hover:underline whitespace-nowrap"
+            className="inline-flex items-center font-bold font-mono text-sm text-slate-900 hover:text-blue-600 hover:underline whitespace-nowrap"
+            style={{ fontWeight: 700 }}
           >
             {row.po.poNumber}
           </Link>
         ) : (
-          <span className="text-xs text-slate-400">Draft PO</span>
+          <span className="text-xs italic text-slate-400">No. not yet assigned</span>
         ),
     },
     {
@@ -165,7 +166,7 @@ export default function DisbursementsPage() {
       label: "Gross / Net",
       width: "13%",
       render: (row: DisbursementRow) => (
-        <div className="text-right tabular-nums">
+        <div className="text-left tabular-nums">
           <div className="text-xs font-bold text-slate-800">
             {formatCurrency(row.netAmount)}
           </div>
