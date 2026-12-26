@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { logAudit } from "@/lib/audit";
 import { auth } from "@/auth";
 import { purchaseRequestSchema } from "@/lib/zod-schemas";
 import { requireRole } from "@/lib/auth-utils";
@@ -100,16 +101,14 @@ export async function PATCH(
       });
 
       if (user?.id) {
-        await prisma.documentAuditLog.create({
-          data: {
-            documentType: "PR",
-            documentId: id,
-            action: "UPDATE",
-            userId: user.id,
-            notes: fundSource
-              ? `Assigned fund source: ${fundSource.name}`
-              : "Cleared fund source",
-          },
+        await logAudit({
+          documentType: "PR",
+          documentId: id,
+          action: "UPDATE",
+          userId: user.id,
+          notes: fundSource
+            ? `Assigned fund source: ${fundSource.name}`
+            : "Cleared fund source",
         });
       }
 
@@ -190,15 +189,17 @@ export async function PATCH(
 
       // 4. Audit log if PR number changed
       if (newPrNumber !== pr.prNumber && auditUserId) {
-        await tx.documentAuditLog.create({
-          data: {
-            documentType: "PURCHASE_REQUEST",
+        await logAudit(
+          {
+            documentType: "PR",
             documentId: id,
-            action: "UPDATE_PR_NUMBER",
+            action: "UPDATE",
             userId: auditUserId,
             notes: `PR Number changed from ${pr.prNumber} to ${newPrNumber}`,
-          }
-        });
+            coalesceMinutes: 0,
+          },
+          tx
+        );
       }
 
       // 5. Update PR and create new line items
@@ -238,16 +239,16 @@ export async function PATCH(
       await syncAllRfqsForPr(id, tx);
 
       if (auditUserId) {
-        await tx.documentAuditLog.create({
-          data: {
-            documentType: "PURCHASE_REQUEST",
+        await logAudit(
+          {
+            documentType: "PR",
             documentId: id,
-            action: "SAVE",
+            action: "UPDATE",
             userId: auditUserId,
-            notes: "PR details and line items saved",
-            metadata: JSON.stringify({ savedBy: user.name }),
+            notes: `Updated PR ${newPrNumber}`,
           },
-        });
+          tx
+        );
       }
 
       return updated;

@@ -75,7 +75,7 @@ export default function abstractPage() {
       key: "purpose",
       label: "Purpose",
       align: "left",
-      render: (row: abstract) => <ExpandablePurposeCell text={row.rfq.pr.purpose} maxWidth="350px" />,
+      render: (row: abstract) => <ExpandablePurposeCell text={row.rfq.pr.purpose} />,
     },
     {
       key: "awardedSupplier",
@@ -96,7 +96,7 @@ export default function abstractPage() {
           </div>
         );
       },
-      width: "400px",
+      width: "260px",
     },
     {
       key: "status",

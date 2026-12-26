@@ -955,29 +955,38 @@ export default function PurchaseOrderEditor() {
               <ZoomIn size={18} />
             </button>
             <div className="w-[1px] h-6 bg-slate-300 mx-1"></div>
-            <button
-              type="button"
-              onClick={() => setTargetRows((r) => Math.max(r - 1, 0))}
-              className="p-2 hover:bg-slate-100 rounded-full transition-colors"
-              title="Remove Row"
-            >
-              <Minus size={18} />
-            </button>
-            <div
-              className="px-2 font-bold text-xs flex flex-col items-center justify-center h-full"
-              title="Target Table Rows"
-            >
-              <span className="leading-none">{targetRows}</span>
-              <span className="text-[9px] leading-none text-slate-400">Rows</span>
-            </div>
-            <button
-              type="button"
-              onClick={() => setTargetRows((r) => Math.min(r + 1, 30))}
-              className="p-2 hover:bg-slate-100 rounded-full transition-colors"
-              title="Add Row"
-            >
-              <Plus size={18} />
-            </button>
+            {(() => {
+              const minRows = (poData?.lineItems || []).length;
+              const displayedRows = Math.max(targetRows, minRows);
+              return (
+                <>
+                  <button
+                    type="button"
+                    disabled={displayedRows <= minRows}
+                    onClick={() => setTargetRows((r) => Math.max(Math.max(r, minRows) - 1, minRows))}
+                    className="p-2 hover:bg-slate-100 rounded-full transition-colors disabled:opacity-35 disabled:pointer-events-none"
+                    title="Remove Row"
+                  >
+                    <Minus size={18} />
+                  </button>
+                  <div
+                    className="px-2.5 font-bold text-xs flex items-center gap-1 whitespace-nowrap h-full"
+                    title="Target Table Rows"
+                  >
+                    <span>{displayedRows}</span>
+                    <span className="text-[11px] font-medium text-slate-400">rows</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setTargetRows((r) => Math.min(Math.max(r, minRows) + 1, 30))}
+                    className="p-2 hover:bg-slate-100 rounded-full transition-colors"
+                    title="Add Row"
+                  >
+                    <Plus size={18} />
+                  </button>
+                </>
+              );
+            })()}
           </div>
 
           <div className="flex-1 w-full min-w-0 max-w-full overflow-auto p-4 sm:p-6 md:p-8 print:!p-0 print:!m-0 print:!bg-white print:!block print:!overflow-visible print:!h-auto print:!w-full">
@@ -1035,32 +1044,14 @@ export default function PurchaseOrderEditor() {
                             </span>
                           </div>
 
-                          {/* Row 2 & 3: Address (2-line wrapped with continuous underline per line) */}
-                          <div className="flex items-start mt-1 gap-2">
-                            <span className="font-bold whitespace-nowrap leading-[22px]">
-                              Address :
-                            </span>
-                            <textarea
-                              rows={2}
+                          {/* Row 2: Address */}
+                          <div className="flex items-end mt-1">
+                            <span className="font-bold whitespace-nowrap mr-2">Address :</span>
+                            <EditablePreviewInput
                               value={effectiveAddress}
+                              onChange={setCustomAddress}
                               disabled={isReadOnly}
-                              readOnly={isReadOnly}
-                              onChange={(e) => setCustomAddress(e.target.value)}
-                              className={`flex-1 resize-none overflow-hidden bg-transparent outline-none font-bold text-left px-1 rounded-[2px] print:rounded-none ${
-                                !isReadOnly
-                                  ? "cursor-text hover:bg-blue-50/50 focus:bg-white focus:ring-1 focus:ring-blue-400 print:!bg-transparent print:!ring-0"
-                                  : "cursor-default"
-                              }`}
-                              style={{
-                                fontFamily: "inherit",
-                                fontSize: "inherit",
-                                color: "inherit",
-                                lineHeight: "22px",
-                                height: "44px",
-                                backgroundImage:
-                                  "repeating-linear-gradient(to bottom, transparent 0px, transparent 21px, #000000 21px, #000000 22px)",
-                                backgroundAttachment: "local",
-                              }}
+                              className="flex-1 font-bold text-left leading-tight"
                             />
                           </div>
 
@@ -1100,9 +1091,18 @@ export default function PurchaseOrderEditor() {
                           </div>
                           <div className="flex items-end mt-1">
                             <span className="font-bold whitespace-nowrap mr-2">Mode of Procurement :</span>
-                            <span className="flex-1 font-bold border-b border-black text-center leading-tight">
-                              {watchAll.modeOfProcurement}
-                            </span>
+                            <EditablePreviewInput
+                              value={watchAll.modeOfProcurement || ""}
+                              onChange={(val) =>
+                                setValue("modeOfProcurement", val, {
+                                  shouldValidate: true,
+                                  shouldDirty: true,
+                                })
+                              }
+                              disabled={isReadOnly}
+                              align="center"
+                              className="flex-1 font-bold leading-tight"
+                            />
                           </div>
                           <div className="flex items-end mt-1">
                             <span className="font-bold whitespace-nowrap mr-2">
@@ -1482,10 +1482,6 @@ export default function PurchaseOrderEditor() {
                       ))}
                     </datalist>
                   </div>
-                  <p className="text-[10px] text-slate-500 mt-1">
-                    Shown in the table footer. Defaults from the requesting office in the PR and can be
-                    changed anytime.
-                  </p>
                 </div>
 
                 <div>
@@ -1502,10 +1498,8 @@ export default function PurchaseOrderEditor() {
                     }))}
                     placeholder="-- Select Supplier --"
                     disabled={isReadOnly}
+                    showSublabelInTrigger={false}
                   />
-                  <p className="text-[10px] text-slate-400 mt-1">
-                    Ideally set during abstract, but can be forced here.
-                  </p>
                 </div>
 
                 <div>
@@ -1516,55 +1510,6 @@ export default function PurchaseOrderEditor() {
                     className="form-input"
                     disabled={isReadOnly}
                   />
-                </div>
-
-                <div>
-                  <label className="form-label">Mode of Procurement</label>
-                  <input
-                    {...register("modeOfProcurement")}
-                    className="form-input"
-                    disabled={isReadOnly}
-                  />
-                </div>
-
-                <div className="pt-3 border-t border-slate-200">
-                  <h4
-                    style={{
-                      fontWeight: "800",
-                      color: "#0f172a",
-                      marginBottom: "0.75rem",
-                      fontSize: "0.875rem",
-                    }}
-                  >
-                    Terms & Delivery
-                  </h4>
-
-                  <div className="space-y-3">
-                    <div>
-                      <label className="form-label">Place of Delivery</label>
-                      <input
-                        {...register("placeOfDelivery")}
-                        className="form-input"
-                        disabled={isReadOnly}
-                      />
-                    </div>
-                    <div>
-                      <label className="form-label">Delivery Term</label>
-                      <input
-                        {...register("deliveryTerms")}
-                        className="form-input"
-                        disabled={isReadOnly}
-                      />
-                    </div>
-                    <div>
-                      <label className="form-label">Payment Term</label>
-                      <input
-                        {...register("paymentTerms")}
-                        className="form-input"
-                        disabled={isReadOnly}
-                      />
-                    </div>
-                  </div>
                 </div>
 
                 <div className="pt-2 text-[11px] text-slate-400 flex items-center gap-1.5">

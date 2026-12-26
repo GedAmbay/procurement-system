@@ -20,7 +20,12 @@ function createPrismaClient(): PrismaClient {
 
   return new PrismaClient({
     datasources: url ? { db: { url } } : undefined,
-    log: ["query"],
+    log:
+      process.env.PRISMA_LOG_QUERIES === "true"
+        ? ["query", "warn", "error"]
+        : process.env.NODE_ENV === "development"
+          ? ["warn", "error"]
+          : ["error"],
   });
 }
 

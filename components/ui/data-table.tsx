@@ -324,20 +324,6 @@ export default function DataTable<T extends { id: string; isActive?: boolean }>(
   }, [sortedData, currentPage, itemsPerPage]);
 
   // Selection handlers
-  const isAllSelected =
-    paginatedData.length > 0 &&
-    paginatedData.every((r) => selectedIds.includes(r.id));
-
-  const toggleSelectAll = () => {
-    if (isAllSelected) {
-      const pageIds = new Set(paginatedData.map((r) => r.id));
-      setSelectedIds((prev) => prev.filter((id) => !pageIds.has(id)));
-    } else {
-      const combined = new Set([...selectedIds, ...paginatedData.map((r) => r.id)]);
-      setSelectedIds(Array.from(combined));
-    }
-  };
-
   const toggleSelectOne = (id: string) => {
     setSelectedIds((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
@@ -691,19 +677,6 @@ export default function DataTable<T extends { id: string; isActive?: boolean }>(
             <table className="w-full text-left border-collapse" style={{ minWidth: "860px" }}>
               <thead>
                 <tr className="border-b border-slate-200/80 bg-slate-50/70 text-slate-600 text-[12px] font-bold uppercase tracking-wider select-none">
-                  {/* Checkbox column */}
-                  {hasRowActions && (
-                    <th className="w-12 px-4 py-3.5 text-center">
-                      <input
-                        type="checkbox"
-                        checked={isAllSelected}
-                        onChange={toggleSelectAll}
-                        aria-label="Select all rows"
-                        className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
-                      />
-                    </th>
-                  )}
-
                   {/* Columns */}
                   {columns.map((col, idx) => {
                     const isSorted = sortConfig?.key === col.key;
@@ -769,26 +742,12 @@ export default function DataTable<T extends { id: string; isActive?: boolean }>(
                       }}
                       className={`group/row transition-colors duration-150 ${row.isActive === false ? "opacity-60" : ""
                         } ${hasRowActions ? "cursor-pointer select-none" : ""} ${isSelected
-                          ? "bg-blue-50/80 hover:bg-blue-100/70"
+                          ? "bg-blue-100/70 hover:bg-blue-100/90"
                           : hasRowActions
-                            ? "hover:bg-blue-50"
+                            ? "hover:bg-blue-50/70"
                             : "hover:bg-slate-50"
                         }`}
                     >
-                      {/* Checkbox column */}
-                      {hasRowActions && (
-                        <td className="px-4 py-4 text-center">
-                          <input
-                            type="checkbox"
-                            checked={isSelected}
-                            onChange={() => toggleSelectOne(row.id)}
-                            onClick={(e) => e.stopPropagation()}
-                            aria-label={`Select row ${row.id}`}
-                            className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
-                          />
-                        </td>
-                      )}
-
                       {/* Data Columns */}
                       {columns.map((col, idx) => {
                         const isLast = idx === columns.length - 1;
@@ -796,7 +755,7 @@ export default function DataTable<T extends { id: string; isActive?: boolean }>(
                           <td
                             key={col.key}
                             style={{ width: col.width, textAlign: (col.align || "left") as any }}
-                            className={`px-4 py-4 ${isLast ? "pr-6" : ""} ${col.align === "right" ? "text-right" : col.align === "center" ? "text-center" : "text-left"
+                            className={`px-4 py-4 ${!col.width && col.key === "purpose" ? "max-w-0 min-w-[240px]" : ""} ${isLast ? "pr-6" : ""} ${col.align === "right" ? "text-right" : col.align === "center" ? "text-center" : "text-left"
                               }`}
                           >
                             {col.render ? col.render(row) : String((row as any)[col.key] ?? "—")}

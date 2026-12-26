@@ -25,6 +25,7 @@ export interface CustomSelectProps {
   required?: boolean;
   hasError?: boolean;
   size?: "default" | "sm";
+  showSublabelInTrigger?: boolean;
 }
 
 export default function CustomSelect({
@@ -41,6 +42,7 @@ export default function CustomSelect({
   required = false,
   hasError = false,
   size = "default",
+  showSublabelInTrigger = true,
 }: CustomSelectProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -343,7 +345,7 @@ export default function CustomSelect({
                 <span className={`${size === "sm" ? "font-medium" : "font-semibold"} text-slate-800 truncate`}>
                   {selectedOption.label}
                 </span>
-                {selectedOption.sublabel && (
+                {showSublabelInTrigger && selectedOption.sublabel && (
                   <span className="text-xs text-slate-500 truncate font-normal">
                     ({selectedOption.sublabel})
                   </span>

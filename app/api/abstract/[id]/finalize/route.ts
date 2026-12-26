@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { logAudit } from "@/lib/audit";
 import { auth } from "@/auth";
 import { requireRole } from "@/lib/auth-utils";
 import { checkFinalizeEligibility, evaluateAbstractBids } from "@/lib/money";
@@ -83,6 +84,19 @@ export async function POST(
         await syncAwardedSupplierToPO(id, tx);
       } catch (poErr) {
         console.warn("syncAwardedSupplierToPO non-fatal error:", poErr);
+      }
+
+      if (session.user?.id) {
+        await logAudit(
+          {
+            documentType: "ABSTRACT",
+            documentId: id,
+            action: "FINALIZE",
+            userId: session.user.id,
+            notes: `Finalized Abstract & awarded to ${evaluation.lowestBidder!.supplierName}`,
+          },
+          tx
+        );
       }
 
       return updatedAbstract;

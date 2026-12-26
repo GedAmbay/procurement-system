@@ -21,13 +21,12 @@ export default function ModifiedDateCell({ date, modifiedBy }: ModifiedDateCellP
   const name = modifiedBy?.trim();
 
   return (
-    <div className="inline-flex items-center gap-2 text-xs text-slate-600 whitespace-nowrap">
+    <div className="inline-flex items-center gap-2 text-[13px] text-slate-600 whitespace-nowrap">
       <span>{formattedDate}</span>
       {name && (
         <span
           className="relative group/user inline-flex items-center justify-center w-6 h-6 rounded-full bg-slate-100 text-slate-500 group-hover/row:bg-blue-100/80 group-hover/row:text-blue-600 hover:bg-blue-100 hover:text-blue-700 transition-colors"
           aria-label={`Modified by ${name}`}
-          title={name}
         >
           <User size={13} className="shrink-0" />
           <span

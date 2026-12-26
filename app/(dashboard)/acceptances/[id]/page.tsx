@@ -37,38 +37,38 @@ import {
 const ACCEPTANCE_SIGNATORIES = [
   {
     id: "accept_req_officer",
-    name: "HON. TOMAS U. ESTOPEREZ JR.",
+    name: "",
     position: "Requisitioning Officer",
     section: "Acceptance",
   },
   {
     id: "accept_received_by",
-    name: "FLORIME Y. OLANDRES",
+    name: "",
     position: "Requisitioning Officer",
     section: "Acceptance (Received By)",
   },
   {
     id: "inspect_chairman",
-    name: "EDSEL J. AMBUBUYOG",
-    position: "Chairman, Committee on Inspection/Acting Mun. Treasurer",
+    name: "",
+    position: "Chairman, Committee on Inspection",
     section: "Inspection",
   },
   {
     id: "inspect_req_officer",
-    name: "HON. TOMAS U. ESTOPEREZ JR.",
+    name: "",
     position: "Requisitioning Officer",
     section: "Inspection",
   },
   {
     id: "inspect_member_1",
-    name: "CARLOS O. SUAN JR.",
-    position: "Member/ PDO II",
+    name: "",
+    position: "Member, Committee on Inspection",
     section: "Inspection",
   },
   {
     id: "inspect_member_2",
-    name: "RUEL E. CASIDSID",
-    position: "Member/Draftsman III",
+    name: "",
+    position: "Member, Committee on Inspection",
     section: "Inspection",
   },
 ] as const;
@@ -105,6 +105,8 @@ export default function AcceptanceEditor() {
   const [isUnlocked, setIsUnlocked] = useState(false);
   const [saveModalOpen, setSaveModalOpen] = useState(false);
   const [unlockModalOpen, setUnlockModalOpen] = useState(false);
+  const [deliveryCompletionMode, setDeliveryCompletionMode] = useState<"PARTIAL" | "COMPLETE">("PARTIAL");
+  const [completeWarningOpen, setCompleteWarningOpen] = useState(false);
   const [showAirNo, setShowAirNo] = useState(true);
   const [showPoNo, setShowPoNo] = useState(true);
   const [lastSaved, setLastSaved] = useState<Date | null>(null);
@@ -115,17 +117,121 @@ export default function AcceptanceEditor() {
   const [activeItemIndex, setActiveItemIndex] = useState<number | null>(null);
   const [activeSpecIndex, setActiveSpecIndex] = useState<number | null>(null);
   const [editingSigId, setEditingSigId] = useState<string | null>(null);
+  const [activeLeavesOnDate, setActiveLeavesOnDate] = useState<any[]>([]);
+  const [directorySignatories, setDirectorySignatories] = useState<any[]>([]);
   const [sigOverrides, setSigOverrides] = useState<
-    Record<string, { name: string; position: string }>
+    Record<string, { name: string; position: string; annotation?: string }>
   >({});
 
   const getSig = (sigId: string) => {
     const def =
       ACCEPTANCE_SIGNATORIES.find((s) => s.id === sigId) || ACCEPTANCE_SIGNATORIES[0];
+    const override = sigOverrides[sigId];
+
+    const linkedPr = acceptance?.po?.pr || acceptance?.po?.abstract?.rfq?.pr;
+    const officeHead = linkedPr?.office?.head?.trim() || "";
+    const reqSig = linkedPr?.requestedBySignatory;
+    const reqSigName = reqSig?.name?.trim() || "";
+    const isMayorReqOfficer =
+      reqSig?.role === "HOPE" ||
+      reqSig?.position?.toLowerCase().includes("mayor") ||
+      false;
+
+    const findDirSigByName = (name: string) => {
+      if (!name) return undefined;
+      const norm = name.trim().toUpperCase().replace(/\./g, "");
+      return directorySignatories.find(
+        (s) => s.name && s.name.trim().toUpperCase().replace(/\./g, "") === norm
+      );
+    };
+    const officeHeadSig = findDirSigByName(officeHead);
+
+    const inspectionChairman =
+      directorySignatories.find(
+        (s) => s.isActive !== false && s.role === "INSPECTION_CHAIRMAN"
+      ) ||
+      directorySignatories.find(
+        (s) =>
+          s.isActive !== false &&
+          s.role === "INSPECTION_OFFICER" &&
+          s.position?.toLowerCase().includes("chairman")
+      );
+
+    const inspectionMembers = directorySignatories.filter(
+      (s) =>
+        s.isActive !== false &&
+        s.id !== inspectionChairman?.id &&
+        (s.role === "INSPECTION_MEMBER" || s.role === "INSPECTION_OFFICER")
+    );
+
+    const formatChairmanPos = (pos?: string | null) => {
+      const p = pos?.trim() || "";
+      if (!p) return "Chairman, Committee on Inspection";
+      if (p.toLowerCase().startsWith("chairman, committee on inspection")) return p;
+      return `Chairman, Committee on Inspection/${p}`;
+    };
+
+    const formatMemberPos = (pos?: string | null) => {
+      const p = pos?.trim() || "";
+      if (!p) return "Member";
+      if (/^member\b/i.test(p)) return p;
+      return `Member/${p}`;
+    };
+
+    let dynamicName: string = def.name;
+    let dynamicPosition: string = def.position;
+    if (sigId === "accept_req_officer" || sigId === "inspect_req_officer") {
+      dynamicName = reqSigName || officeHead || "";
+      dynamicPosition = def.position;
+    } else if (sigId === "accept_received_by") {
+      if (isMayorReqOfficer) {
+        dynamicName = officeHead || reqSigName || "";
+        dynamicPosition =
+          officeHeadSig?.position?.trim() ||
+          linkedPr?.office?.name ||
+          def.position;
+      } else {
+        dynamicName = reqSigName || officeHead || "";
+        dynamicPosition =
+          reqSig?.position?.trim() ||
+          officeHeadSig?.position?.trim() ||
+          linkedPr?.office?.name ||
+          def.position;
+      }
+    } else if (sigId === "inspect_chairman" && inspectionChairman) {
+      dynamicName = inspectionChairman.name || "";
+      dynamicPosition = formatChairmanPos(inspectionChairman.position);
+    } else if (sigId === "inspect_member_1" && inspectionMembers[0]) {
+      dynamicName = inspectionMembers[0].name || "";
+      dynamicPosition = formatMemberPos(inspectionMembers[0].position);
+    } else if (sigId === "inspect_member_2" && inspectionMembers[1]) {
+      dynamicName = inspectionMembers[1].name || "";
+      dynamicPosition = formatMemberPos(inspectionMembers[1].position);
+    }
+
+    const resolvedName = override?.name ?? dynamicName;
+    let annotation = "";
+    if (override?.annotation !== undefined) {
+      annotation = String(override.annotation).replace(/^\((.*)\)$/, "$1");
+    } else if (activeLeavesOnDate.length > 0) {
+      const normalized = resolvedName.trim().toUpperCase().replace(/\./g, "");
+      const leaveRecord = activeLeavesOnDate.find(
+        (l: any) =>
+          l.signatory?.name &&
+          l.signatory.name.trim().toUpperCase().replace(/\./g, "") === normalized
+      );
+      if (leaveRecord) {
+        annotation =
+          leaveRecord.leaveType === "ON_TRAVEL" || leaveRecord.leaveType === "OFFICIAL_BUSINESS"
+            ? "ON TRAVEL"
+            : "ON LEAVE";
+      }
+    }
     return {
       ...def,
-      name: sigOverrides[sigId]?.name ?? def.name,
-      position: sigOverrides[sigId]?.position ?? def.position,
+      name: resolvedName,
+      position: override?.position ?? dynamicPosition,
+      annotation,
     };
   };
 
@@ -211,7 +317,33 @@ export default function AcceptanceEditor() {
 
   useEffect(() => {
     fetchAcceptance();
+    fetch("/api/signatories")
+      .then((res) => (res.ok ? res.json() : []))
+      .then((sigs) => {
+        if (Array.isArray(sigs)) setDirectorySignatories(sigs);
+      })
+      .catch(() => { });
   }, [id]);
+
+  const leaveCheckDate = watchAll.dateInspected || watchAll.dateReceived;
+  useEffect(() => {
+    if (!leaveCheckDate) {
+      setActiveLeavesOnDate([]);
+      return;
+    }
+    async function fetchLeaves() {
+      try {
+        const res = await fetch(`/api/bac/leave?start=${leaveCheckDate}&end=${leaveCheckDate}`);
+        if (res.ok) {
+          const leaves = await res.json();
+          setActiveLeavesOnDate(Array.isArray(leaves) ? leaves : []);
+        }
+      } catch (e) {
+        console.error("Failed to check leaves for inspection date", e);
+      }
+    }
+    fetchLeaves();
+  }, [leaveCheckDate]);
 
   const fetchAcceptance = async () => {
     try {
@@ -458,13 +590,14 @@ export default function AcceptanceEditor() {
     0
   );
 
-  let isComplete = true;
+  let isAllItemsDelivered = true;
   for (const item of watchAll.lineItems || []) {
     if (item.poQuantity > 0 && item.quantityDelivered < item.poQuantity) {
-      isComplete = false;
+      isAllItemsDelivered = false;
       break;
     }
   }
+  const isComplete = deliveryCompletionMode === "COMPLETE";
 
   const deliveredItemsCount = (watchAll.lineItems || []).filter(
     (i) => i.poQuantity > 0 && i.quantityDelivered > 0
@@ -652,29 +785,38 @@ export default function AcceptanceEditor() {
               <ZoomIn size={18} />
             </button>
             <div className="w-[1px] h-6 bg-slate-300 mx-1"></div>
-            <button
-              type="button"
-              onClick={() => setTargetRows((r) => Math.max(r - 1, 0))}
-              className="p-2 hover:bg-slate-100 rounded-full transition-colors"
-              title="Remove Row"
-            >
-              <Minus size={18} />
-            </button>
-            <div
-              className="px-2 font-bold text-xs flex flex-col items-center justify-center h-full"
-              title="Target Table Rows"
-            >
-              <span className="leading-none">{targetRows}</span>
-              <span className="text-[9px] leading-none text-slate-400">Rows</span>
-            </div>
-            <button
-              type="button"
-              onClick={() => setTargetRows((r) => Math.min(r + 1, 40))}
-              className="p-2 hover:bg-slate-100 rounded-full transition-colors"
-              title="Add Row"
-            >
-              <Plus size={18} />
-            </button>
+            {(() => {
+              const minRows = rawLineItems.length;
+              const displayedRows = Math.max(targetRows, minRows);
+              return (
+                <>
+                  <button
+                    type="button"
+                    disabled={displayedRows <= minRows}
+                    onClick={() => setTargetRows((r) => Math.max(Math.max(r, minRows) - 1, minRows))}
+                    className="p-2 hover:bg-slate-100 rounded-full transition-colors disabled:opacity-35 disabled:pointer-events-none"
+                    title="Remove Row"
+                  >
+                    <Minus size={18} />
+                  </button>
+                  <div
+                    className="px-2.5 font-bold text-xs flex items-center gap-1 whitespace-nowrap h-full"
+                    title="Target Table Rows"
+                  >
+                    <span>{displayedRows}</span>
+                    <span className="text-[11px] font-medium text-slate-400">rows</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setTargetRows((r) => Math.min(Math.max(r, minRows) + 1, 40))}
+                    className="p-2 hover:bg-slate-100 rounded-full transition-colors"
+                    title="Add Row"
+                  >
+                    <Plus size={18} />
+                  </button>
+                </>
+              );
+            })()}
           </div>
 
           <div className="flex-1 w-full min-w-0 max-w-full overflow-auto p-4 sm:p-6 md:p-8 print:!p-0 print:!m-0 print:!bg-white print:!block print:!overflow-visible print:!h-auto print:!w-full">
@@ -848,24 +990,44 @@ export default function AcceptanceEditor() {
                               </div>
 
                               <div className="pl-8 space-y-1">
-                                <div className="flex items-center gap-3">
+                                <button
+                                  type="button"
+                                  disabled={isReadOnly}
+                                  onClick={() => {
+                                    if (isAllItemsDelivered) {
+                                      setDeliveryCompletionMode("COMPLETE");
+                                    } else {
+                                      setCompleteWarningOpen(true);
+                                    }
+                                  }}
+                                  className={`flex items-center gap-3 text-left rounded px-1 py-0.5 transition-colors ${!isReadOnly ? "cursor-pointer hover:bg-blue-50/70 print:hover:bg-transparent" : "cursor-default"}`}
+                                >
                                   <div className="w-4 h-3.5 border border-black flex items-center justify-center font-bold text-[11px] leading-none">
                                     {isComplete ? "/" : ""}
                                   </div>
                                   <span>Complete</span>
-                                </div>
-                                <div className="flex items-center gap-3">
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={isReadOnly}
+                                  onClick={() => setDeliveryCompletionMode("PARTIAL")}
+                                  className={`flex items-center gap-3 text-left rounded px-1 py-0.5 transition-colors ${!isReadOnly ? "cursor-pointer hover:bg-blue-50/70 print:hover:bg-transparent" : "cursor-default"}`}
+                                >
                                   <div className="w-4 h-3.5 border border-black flex items-center justify-center font-bold text-[11px] leading-none">
                                     {!isComplete ? "/" : ""}
                                   </div>
                                   <span>Partial (pls. Specify)</span>
-                                </div>
+                                </button>
                               </div>
                             </div>
 
-                            <div className="flex-1 flex flex-col justify-between mt-7">
+                            <div className="flex-1 flex flex-col justify-between mt-10">
                               {(() => {
                                 const sig = getSig("accept_req_officer");
+                                const topRowHasAnnotation =
+                                  Boolean(sig.annotation) ||
+                                  Boolean(getSig("inspect_chairman").annotation) ||
+                                  Boolean(getSig("inspect_req_officer").annotation);
                                 return (
                                   <div className="flex items-start">
                                     <div className="w-[26%]" />
@@ -883,6 +1045,24 @@ export default function AcceptanceEditor() {
                                         setPanelView("details");
                                       }}
                                     >
+                                      {topRowHasAnnotation && (
+                                        <div
+                                          className="sig-annotation"
+                                          style={{
+                                            fontWeight: "700",
+                                            fontSize: "10.5px",
+                                            color: "#64748b",
+                                            textTransform: "uppercase",
+                                            letterSpacing: "0.05em",
+                                            marginBottom: "2px",
+                                            minHeight: "14px",
+                                            lineHeight: "14px",
+                                            visibility: sig.annotation ? "visible" : "hidden",
+                                          }}
+                                        >
+                                          {sig.annotation || "\u00A0"}
+                                        </div>
+                                      )}
                                       <div className="font-bold underline uppercase whitespace-nowrap text-[12.5px] leading-tight">
                                         {sig.name}
                                       </div>
@@ -898,8 +1078,12 @@ export default function AcceptanceEditor() {
 
                               {(() => {
                                 const sig = getSig("accept_received_by");
+                                const bottomRowHasAnnotation =
+                                  Boolean(sig.annotation) ||
+                                  Boolean(getSig("inspect_member_1").annotation) ||
+                                  Boolean(getSig("inspect_member_2").annotation);
                                 return (
-                                  <div className="flex items-start">
+                                  <div className="flex items-start mt-10">
                                     <div className="w-[26%]" />
                                     <div
                                       className="flex-1 text-center signatory-interactive cursor-pointer rounded px-1 py-0.5"
@@ -915,6 +1099,24 @@ export default function AcceptanceEditor() {
                                         setPanelView("details");
                                       }}
                                     >
+                                      {bottomRowHasAnnotation && (
+                                        <div
+                                          className="sig-annotation"
+                                          style={{
+                                            fontWeight: "700",
+                                            fontSize: "10.5px",
+                                            color: "#64748b",
+                                            textTransform: "uppercase",
+                                            letterSpacing: "0.05em",
+                                            marginBottom: "2px",
+                                            minHeight: "14px",
+                                            lineHeight: "14px",
+                                            visibility: sig.annotation ? "visible" : "hidden",
+                                          }}
+                                        >
+                                          {sig.annotation || "\u00A0"}
+                                        </div>
+                                      )}
                                       <div className="font-bold underline uppercase whitespace-nowrap text-[12.5px] leading-tight">
                                         {sig.name}
                                       </div>
@@ -961,12 +1163,15 @@ export default function AcceptanceEditor() {
                               </div>
                             </div>
 
-                            <div className="flex-1 flex flex-col justify-between text-center mt-7">
-                              <div className="grid grid-cols-2 gap-3 items-start">
-                                {(["inspect_chairman", "inspect_req_officer"] as const).map(
-                                  (sigId) => {
-                                    const sig = getSig(sigId);
-                                    return (
+                            <div className="flex-1 flex flex-col justify-between text-center mt-10">
+                              {(() => {
+                                const row1Sigs = (["inspect_chairman", "inspect_req_officer"] as const).map(getSig);
+                                const row1HasAnnotation =
+                                  row1Sigs.some((s) => Boolean(s.annotation)) ||
+                                  Boolean(getSig("accept_req_officer").annotation);
+                                return (
+                                  <div className="grid grid-cols-2 gap-3 items-start">
+                                    {row1Sigs.map((sig) => (
                                       <div
                                         key={sig.id}
                                         className="signatory-interactive cursor-pointer rounded px-1 py-0.5"
@@ -982,6 +1187,24 @@ export default function AcceptanceEditor() {
                                           setPanelView("details");
                                         }}
                                       >
+                                        {row1HasAnnotation && (
+                                          <div
+                                            className="sig-annotation"
+                                            style={{
+                                              fontWeight: "700",
+                                              fontSize: "10.5px",
+                                              color: "#64748b",
+                                              textTransform: "uppercase",
+                                              letterSpacing: "0.05em",
+                                              marginBottom: "2px",
+                                              minHeight: "14px",
+                                              lineHeight: "14px",
+                                              visibility: sig.annotation ? "visible" : "hidden",
+                                            }}
+                                          >
+                                            {sig.annotation || "\u00A0"}
+                                          </div>
+                                        )}
                                         <div className="font-bold underline uppercase whitespace-nowrap text-[12.5px] leading-tight">
                                           {sig.name}
                                         </div>
@@ -989,16 +1212,19 @@ export default function AcceptanceEditor() {
                                           {sig.position}
                                         </div>
                                       </div>
-                                    );
-                                  }
-                                )}
-                              </div>
+                                    ))}
+                                  </div>
+                                );
+                              })()}
 
-                              <div className="grid grid-cols-2 gap-3 items-start mt-6">
-                                {(["inspect_member_1", "inspect_member_2"] as const).map(
-                                  (sigId) => {
-                                    const sig = getSig(sigId);
-                                    return (
+                              {(() => {
+                                const row2Sigs = (["inspect_member_1", "inspect_member_2"] as const).map(getSig);
+                                const row2HasAnnotation =
+                                  row2Sigs.some((s) => Boolean(s.annotation)) ||
+                                  Boolean(getSig("accept_received_by").annotation);
+                                return (
+                                  <div className="grid grid-cols-2 gap-3 items-start mt-6">
+                                    {row2Sigs.map((sig) => (
                                       <div
                                         key={sig.id}
                                         className="signatory-interactive cursor-pointer rounded px-1 py-0.5"
@@ -1014,6 +1240,24 @@ export default function AcceptanceEditor() {
                                           setPanelView("details");
                                         }}
                                       >
+                                        {row2HasAnnotation && (
+                                          <div
+                                            className="sig-annotation"
+                                            style={{
+                                              fontWeight: "700",
+                                              fontSize: "10.5px",
+                                              color: "#64748b",
+                                              textTransform: "uppercase",
+                                              letterSpacing: "0.05em",
+                                              marginBottom: "2px",
+                                              minHeight: "14px",
+                                              lineHeight: "14px",
+                                              visibility: sig.annotation ? "visible" : "hidden",
+                                            }}
+                                          >
+                                            {sig.annotation || "\u00A0"}
+                                          </div>
+                                        )}
                                         <div className="font-bold underline uppercase whitespace-nowrap text-[12.5px] leading-tight">
                                           {sig.name}
                                         </div>
@@ -1021,10 +1265,10 @@ export default function AcceptanceEditor() {
                                           {sig.position}
                                         </div>
                                       </div>
-                                    );
-                                  }
-                                )}
-                              </div>
+                                    ))}
+                                  </div>
+                                );
+                              })()}
                             </div>
                           </div>
                         </div>
@@ -1278,31 +1522,33 @@ export default function AcceptanceEditor() {
                               className="form-input text-xs"
                             />
                           </div>
+                          <div>
+                            <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                              Annotation
+                            </label>
+                            <select
+                              disabled={isReadOnly}
+                              value={sig.annotation}
+                              onChange={(e) =>
+                                setSigOverrides((prev) => ({
+                                  ...prev,
+                                  [sig.id]: {
+                                    ...getSig(sig.id),
+                                    annotation: e.target.value,
+                                  },
+                                }))
+                              }
+                              className="form-input text-xs"
+                            >
+                              <option value="">None (Physical Signature)</option>
+                              <option value="ON LEAVE">ON LEAVE</option>
+                              <option value="ON TRAVEL">ON TRAVEL</option>
+                            </select>
+                          </div>
                         </div>
                       );
                     })()
                   )}
-                </div>
-
-                {/* Delivery Summary Status */}
-                <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5">
-                  <div className="flex items-center justify-between text-xs font-bold text-slate-800">
-                    <span>Delivery Status:</span>
-                    <span
-                      className={`px-2 py-0.5 rounded-full text-[11px] uppercase tracking-wider ${isComplete
-                        ? "bg-emerald-100 text-emerald-800"
-                        : "bg-amber-100 text-amber-800"
-                        }`}
-                    >
-                      {isComplete ? "Complete Delivery" : "Partial Delivery"}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between text-xs text-slate-600">
-                    <span>Delivered Items:</span>
-                    <span className="font-semibold text-slate-800">
-                      {deliveredItemsCount} of {mainItems.length} items
-                    </span>
-                  </div>
                 </div>
 
                 <div className="pt-2 text-[11px] text-slate-400 flex items-center gap-1.5">
@@ -1659,6 +1905,19 @@ export default function AcceptanceEditor() {
         title="Unlock Document"
         message="This document has been issued. Are you sure you want to unlock it for editing?"
         confirmText="Unlock Document"
+        isDestructive={true}
+      />
+
+      <ConfirmModal
+        isOpen={completeWarningOpen}
+        onClose={() => setCompleteWarningOpen(false)}
+        onConfirm={() => {
+          setDeliveryCompletionMode("COMPLETE");
+          setCompleteWarningOpen(false);
+        }}
+        title="Incomplete Delivery Warning"
+        message="Some items in this Acceptance & Inspection Report have not been delivered completely yet. Are you sure you want to mark it as Complete?"
+        confirmText="Mark Complete"
         isDestructive={true}
       />
 

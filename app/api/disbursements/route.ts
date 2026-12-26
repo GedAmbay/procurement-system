@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { logAudit } from "@/lib/audit";
 import { requireRole } from "@/lib/auth-utils";
 import { auth } from "@/auth";
 import {
@@ -273,15 +274,16 @@ export async function POST(req: Request) {
       });
 
       if (session?.user?.id) {
-        await tx.documentAuditLog.create({
-          data: {
-            documentType: "DISBURSEMENT_VOUCHER",
+        await logAudit(
+          {
+            documentType: "DV",
             documentId: dv.id,
             action: "CREATE",
             userId: session.user.id,
             notes: `Created DV | OBR for PO ${po.poNumber || po.id} (${tax.config.label})`,
           },
-        });
+          tx
+        );
       }
 
       return dv;

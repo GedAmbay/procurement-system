@@ -14,14 +14,14 @@ export async function GET() {
 
     const itemsMap = new Map<string, any>();
 
-    // 1. Fetch recent activity logs from DocumentAuditLog
+    // 1. Fetch recent activity logs from DocumentAuditLog (high-value actions only)
     const logs = await prisma.documentAuditLog.findMany({
       where: {
         userId,
-        action: { in: ["OPENED", "SAVE", "UPDATE", "CREATE"] },
+        action: { in: ["CREATE", "UPDATE", "FINALIZE"] },
       },
       orderBy: { createdAt: "desc" },
-      take: 60,
+      take: 40,
     });
 
     for (const log of logs) {
@@ -166,36 +166,8 @@ export async function GET() {
   }
 }
 
-export async function POST(req: Request) {
-  try {
-    const session = await auth();
-    const userId = session?.user?.id;
-    if (!userId) {
-      return NextResponse.json({ success: true, message: "Guest/unauthenticated" });
-    }
-
-    const body = await req.json();
-    const { documentId, documentType, title, officeName, url } = body;
-
-    if (!documentId || !documentType) {
-      return NextResponse.json({ error: "Missing documentId or documentType" }, { status: 400 });
-    }
-
-    await prisma.documentAuditLog.create({
-      data: {
-        userId,
-        documentId,
-        documentType,
-        action: "OPENED",
-        notes: `Opened ${documentType}`,
-        metadata: JSON.stringify({ title, officeName, url }),
-      },
-    });
-
-    return NextResponse.json({ success: true });
-  } catch (error) {
-    console.error("Error logging document open:", error);
-    return NextResponse.json({ error: "Failed to log opened document" }, { status: 500 });
-  }
+export async function POST() {
+  // Recently opened tracking is handled client-side in localStorage to avoid bloating DocumentAuditLog.
+  return NextResponse.json({ success: true });
 }
 

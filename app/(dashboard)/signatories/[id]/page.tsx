@@ -75,13 +75,8 @@ const SIGNATORY_ROLES = [
   { value: "BAC_CHAIRMAN", label: "BAC Chairman" },
   { value: "BAC_VICE_CHAIRMAN", label: "BAC Vice-Chairman" },
   { value: "BAC_MEMBER", label: "BAC Member" },
-  { value: "HOPE", label: "HOPE / LCE (Municipal Mayor)" },
-  { value: "SUPPLY_OFFICER", label: "Supply / Property Officer" },
-  { value: "INSPECTION_OFFICER", label: "Inspection Officer / Committee" },
-  { value: "END_USER", label: "End User / Requisitioning Officer" },
-  { value: "BUDGET_OFFICER", label: "Budget Officer" },
-  { value: "MUNICIPAL_TREASURER", label: "Municipal Treasurer" },
-  { value: "APPROVING_OFFICIAL", label: "Approving Official" },
+  { value: "INSPECTION_CHAIRMAN", label: "Chairman/Inspection Committee" },
+  { value: "INSPECTION_MEMBER", label: "Member/Inspection Committee" },
 ];
 
 function getInitials(name: string): string {
@@ -101,13 +96,8 @@ function getRoleLabel(role: string): string {
     BAC_CHAIRMAN: "BAC Chairman",
     BAC_VICE_CHAIRMAN: "BAC Vice-Chairman",
     BAC_MEMBER: "BAC Member",
-    HOPE: "HOPE / LCE",
-    SUPPLY_OFFICER: "Supply Officer",
-    INSPECTION_OFFICER: "Inspection Committee",
-    END_USER: "End User",
-    BUDGET_OFFICER: "Budget Officer",
-    MUNICIPAL_TREASURER: "Municipal Treasurer",
-    APPROVING_OFFICIAL: "Approving Official",
+    INSPECTION_CHAIRMAN: "Chairman/Inspection Committee",
+    INSPECTION_MEMBER: "Member/Inspection Committee",
   };
   return map[role] || role;
 }

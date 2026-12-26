@@ -87,10 +87,10 @@ export default async function ArchivesPage(props: {
     const recentLogs = await prisma.documentAuditLog.findMany({
       where: {
         userId: session.user?.id,
-        action: { in: ["OPENED", "SAVE", "UPDATE", "CREATE"] },
+        action: { in: ["CREATE", "UPDATE", "FINALIZE"] },
       },
       orderBy: { createdAt: "desc" },
-      take: 60,
+      take: 40,
     });
 
     for (const log of recentLogs) {

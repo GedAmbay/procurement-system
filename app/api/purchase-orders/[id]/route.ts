@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { logAudit } from "@/lib/audit";
 import { auth } from "@/auth";
 import { requireRole } from "@/lib/auth-utils";
 import { syncAwardedSupplierToPO } from "@/lib/po-award-sync";
@@ -221,14 +222,12 @@ export async function PATCH(
 
     const user = session.user as any;
     if (user?.id) {
-      await prisma.documentAuditLog.create({
-        data: {
-          documentType: "PURCHASE_ORDER",
-          documentId: id,
-          action: "SAVE",
-          userId: user.id,
-          metadata: JSON.stringify({ savedBy: user.name }),
-        },
+      await logAudit({
+        documentType: "PO",
+        documentId: id,
+        action: "UPDATE",
+        userId: user.id,
+        notes: "Updated Purchase Order",
       });
     }
 

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { logAudit } from "@/lib/audit";
 import bcrypt from "bcryptjs";
 import { requireRole } from "@/lib/auth-utils";
 import { validatePasswordStrength } from "@/lib/password";
@@ -207,38 +208,32 @@ export async function PATCH(
     });
 
     if (passwordReset) {
-      await prisma.documentAuditLog.create({
-        data: {
-          documentType: "AUTH",
-          documentId: updated.id,
-          action: "PASSWORD_RESET",
-          userId: currentUserId,
-          notes: `Admin reset password for ${updated.username} (temporary password issued).`,
-        },
+      await logAudit({
+        documentType: "AUTH",
+        documentId: updated.id,
+        action: "PASSWORD_RESET",
+        userId: currentUserId,
+        notes: `Admin reset password for ${updated.username} (temporary password issued).`,
       });
     }
 
     if (body.unlockAccount === true) {
-      await prisma.documentAuditLog.create({
-        data: {
-          documentType: "AUTH",
-          documentId: updated.id,
-          action: "ACCOUNT_UNLOCKED",
-          userId: currentUserId,
-          notes: `Admin unlocked account ${updated.username}.`,
-        },
+      await logAudit({
+        documentType: "AUTH",
+        documentId: updated.id,
+        action: "ACCOUNT_UNLOCKED",
+        userId: currentUserId,
+        notes: `Admin unlocked account ${updated.username}.`,
       });
     }
 
     if (body.isActive !== undefined && Boolean(body.isActive) !== existing.isActive) {
-      await prisma.documentAuditLog.create({
-        data: {
-          documentType: "USER",
-          documentId: updated.id,
-          action: updated.isActive ? "USER_ACTIVATED" : "USER_DEACTIVATED",
-          userId: currentUserId,
-          notes: `Admin ${updated.isActive ? "activated" : "deactivated"} account ${updated.username}.`,
-        },
+      await logAudit({
+        documentType: "USER",
+        documentId: updated.id,
+        action: "STATUS_CHANGE",
+        userId: currentUserId,
+        notes: `Admin ${updated.isActive ? "activated" : "deactivated"} account ${updated.username}.`,
       });
     }
 

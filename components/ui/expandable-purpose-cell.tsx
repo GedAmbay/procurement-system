@@ -13,7 +13,7 @@ interface ExpandablePurposeCellProps {
 export default function ExpandablePurposeCell({
   text,
   fallback = "—",
-  maxWidth = "600px",
+  maxWidth = "100%",
   className = "",
 }: ExpandablePurposeCellProps) {
   const [expanded, setExpanded] = useState(false);

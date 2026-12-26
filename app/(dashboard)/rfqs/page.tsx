@@ -210,20 +210,6 @@ export default function RFQPage() {
   }, [search, activeTab, selectedDept, dateRange, rowsPerPage]);
 
   // Selection handlers
-  const isAllSelected =
-    paginatedRfqs.length > 0 &&
-    paginatedRfqs.every((r) => selectedIds.includes(r.id));
-
-  const toggleSelectAll = () => {
-    if (isAllSelected) {
-      const pageIds = new Set(paginatedRfqs.map((r) => r.id));
-      setSelectedIds((prev) => prev.filter((id) => !pageIds.has(id)));
-    } else {
-      const combined = new Set([...selectedIds, ...paginatedRfqs.map((r) => r.id)]);
-      setSelectedIds(Array.from(combined));
-    }
-  };
-
   const toggleSelectOne = (id: string) => {
     setSelectedIds((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
@@ -550,17 +536,6 @@ export default function RFQPage() {
             <table className="w-full text-left border-collapse" style={{ minWidth: "900px" }}>
               <thead>
                 <tr className="border-b border-slate-200/80 bg-slate-50/70 text-slate-600 text-[12px] font-bold uppercase tracking-wider select-none">
-                  {/* Checkbox column */}
-                  <th className="w-12 px-4 py-3.5 text-center">
-                    <input
-                      type="checkbox"
-                      checked={isAllSelected}
-                      onChange={toggleSelectAll}
-                      aria-label="Select all rows"
-                      className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
-                    />
-                  </th>
-
                   {/* Quotation / PR */}
                   <th className="px-4 py-3.5">Quotation Number</th>
 
@@ -629,22 +604,10 @@ export default function RFQPage() {
                       }}
                       onDoubleClick={() => router.push(`/rfqs/${rfq.id}`)}
                       className={`group/row transition-colors duration-150 cursor-pointer select-none ${isSelected
-                          ? "bg-blue-50/80 hover:bg-blue-100/70"
-                          : "hover:bg-blue-50"
+                          ? "bg-blue-100/70 hover:bg-blue-100/90"
+                          : "hover:bg-blue-50/70"
                         }`}
                     >
-                      {/* Row Checkbox */}
-                      <td className="px-4 py-4 text-center">
-                        <input
-                          type="checkbox"
-                          checked={isSelected}
-                          onChange={() => toggleSelectOne(rfq.id)}
-                          onClick={(e) => e.stopPropagation()}
-                          aria-label={`Select RFQ ${rfq.rfqNumber || rfq.id}`}
-                          className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
-                        />
-                      </td>
-
                       {/* Quotation Number */}
                       <td className="px-4 py-4">
                         <Link
@@ -663,10 +626,9 @@ export default function RFQPage() {
                       </td>
 
                       {/* Purpose */}
-                      <td className="px-4 py-4">
+                      <td className="px-4 py-4 max-w-0 min-w-[240px] w-full">
                         <ExpandablePurposeCell
                           text={rfq.pr?.purpose}
-                          maxWidth="340px"
                         />
                       </td>
 

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useMemo, useCallback } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Users,
   Calendar,
@@ -13,6 +14,7 @@ import {
   Trash2,
   Eye,
   ExternalLink,
+  X,
 } from "lucide-react";
 import FormModal from "@/components/ui/form-modal";
 import ConfirmModal from "@/components/ui/confirm-modal";
@@ -117,13 +119,8 @@ const SIGNATORY_ROLES = [
   { value: "BAC_CHAIRMAN", label: "BAC Chairman" },
   { value: "BAC_VICE_CHAIRMAN", label: "BAC Vice-Chairman" },
   { value: "BAC_MEMBER", label: "BAC Member" },
-  { value: "HOPE", label: "HOPE / LCE (Municipal Mayor)" },
-  { value: "SUPPLY_OFFICER", label: "Supply / Property Officer" },
-  { value: "INSPECTION_OFFICER", label: "Inspection Officer / Committee" },
-  { value: "END_USER", label: "End User / Requisitioning Officer" },
-  { value: "BUDGET_OFFICER", label: "Budget Officer" },
-  { value: "MUNICIPAL_TREASURER", label: "Municipal Treasurer" },
-  { value: "APPROVING_OFFICIAL", label: "Approving Official" },
+  { value: "INSPECTION_CHAIRMAN", label: "Chairman/Inspection Committee" },
+  { value: "INSPECTION_MEMBER", label: "Member/Inspection Committee" },
 ];
 
 function getInitials(name: string): string {
@@ -143,13 +140,8 @@ function getRoleLabel(role: string): string {
     BAC_CHAIRMAN: "BAC Chairman",
     BAC_VICE_CHAIRMAN: "BAC Vice-Chairman",
     BAC_MEMBER: "BAC Member",
-    HOPE: "HOPE / LCE",
-    SUPPLY_OFFICER: "Supply Officer",
-    INSPECTION_OFFICER: "Inspection Committee",
-    END_USER: "End User",
-    BUDGET_OFFICER: "Budget Officer",
-    MUNICIPAL_TREASURER: "Municipal Treasurer",
-    APPROVING_OFFICIAL: "Approving Official",
+    INSPECTION_CHAIRMAN: "Chairman/Inspection Committee",
+    INSPECTION_MEMBER: "Member/Inspection Committee",
   };
   return map[role] || role;
 }
@@ -161,10 +153,9 @@ function getRoleBadgeClass(role: string): string {
     case "BAC_VICE_CHAIRMAN":
     case "BAC_MEMBER":
       return "bg-slate-100 text-slate-700 border border-slate-200/60";
-    case "HOPE":
-    case "APPROVING_OFFICIAL":
+    case "INSPECTION_CHAIRMAN":
       return "bg-purple-50 text-purple-700 border border-purple-200/60";
-    case "SUPPLY_OFFICER":
+    case "INSPECTION_MEMBER":
       return "bg-emerald-50 text-emerald-700 border border-emerald-200/60";
     default:
       return "bg-slate-100 text-slate-600 border border-slate-200/60";
@@ -220,8 +211,10 @@ function formatDateRange(startInput: string | Date, endInput: string | Date): st
 }
 
 export default function SignatoriesPage() {
+  const router = useRouter();
   const [viewMode, setViewMode] = useState<"signatories" | "attendance">("signatories");
   const [signatories, setSignatories] = useState<Signatory[]>([]);
+  const [selectedSignatoryId, setSelectedSignatoryId] = useState<string | null>(null);
   const [leaves, setLeaves] = useState<LeaveRecord[]>([]);
   const [offices, setOffices] = useState<Office[]>([]);
   const [loading, setLoading] = useState(true);
@@ -792,7 +785,6 @@ export default function SignatoriesPage() {
                     <th className="px-6 py-4">ROLE</th>
                     <th className="px-6 py-4">OFFICE</th>
                     <th className="px-6 py-4">TODAY</th>
-                    <th className="px-6 py-4 text-right"></th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 text-sm">
@@ -804,11 +796,18 @@ export default function SignatoriesPage() {
                     const isOnTravel = activeLeave?.leaveType === "ON_TRAVEL";
                     const isAbsent = activeLeave?.leaveType === "ABSENT";
                     const isOnLeave = activeLeave && !isOB && !isOnTravel && !isAbsent;
+                    const isSelected = selectedSignatoryId === sig.id;
 
                     return (
                       <tr
                         key={sig.id}
-                        className="hover:bg-slate-50/60 transition-colors duration-150 group"
+                        onClick={() =>
+                          setSelectedSignatoryId((prev) => (prev === sig.id ? null : sig.id))
+                        }
+                        onDoubleClick={() => router.push(`/signatories/${sig.id}`)}
+                        className={`transition-colors duration-150 group cursor-pointer select-none ${
+                          isSelected ? "bg-blue-50/70" : "hover:bg-slate-50/60"
+                        }`}
                       >
                         {/* Signatory Column: Avatar + Name + Position */}
                         <td className="px-6 py-4">
@@ -868,49 +867,6 @@ export default function SignatoriesPage() {
                               <span>Present</span>
                             </span>
                           )}
-                        </td>
-
-                        {/* Action Column */}
-                        <td className="px-6 py-4 text-right whitespace-nowrap">
-                          <div className="inline-flex items-center gap-3">
-                            <Link
-                              href={`/signatories/${sig.id}`}
-                              className="inline-flex items-center gap-1 text-slate-600 hover:text-blue-600 font-semibold text-xs"
-                              title="View Monthly Attendance"
-                            >
-                              <Eye size={13} />
-                              Attendance
-                            </Link>
-
-                            <button
-                              type="button"
-                              onClick={() => handleOpenSetLeave(sig)}
-                              className="text-blue-600 hover:text-blue-700 hover:underline font-semibold text-xs cursor-pointer"
-                            >
-                              Set leave / OB
-                            </button>
-
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setEditTarget(sig);
-                                setShowSignatoryModal(true);
-                              }}
-                              className="text-slate-400 hover:text-slate-600 transition p-1 cursor-pointer"
-                              title="Edit Signatory Details"
-                            >
-                              <Edit2 size={13} />
-                            </button>
-
-                            <button
-                              type="button"
-                              onClick={() => setSignatoryToDelete(sig)}
-                              className="text-slate-300 hover:text-rose-600 transition p-1 cursor-pointer"
-                              title="Remove Signatory"
-                            >
-                              <Trash2 size={13} />
-                            </button>
-                          </div>
                         </td>
                       </tr>
                     );
@@ -1456,6 +1412,84 @@ export default function SignatoriesPage() {
           onConfirm={handleDeleteSignatory}
         />
       )}
+
+      {/* ─── Floating Bottom Action Bar (When a signatory row is selected) ─── */}
+      {viewMode === "signatories" &&
+        selectedSignatoryId &&
+        (() => {
+          const selectedSig = signatories.find((s) => s.id === selectedSignatoryId);
+          if (!selectedSig) return null;
+          return (
+            <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-white/95 backdrop-blur-sm rounded-2xl shadow-xl border border-slate-200/90 px-4 py-2.5 flex items-center gap-2.5 animate-in fade-in slide-in-from-bottom-4 duration-200">
+              <div className="flex items-center gap-2 pr-3 border-r border-slate-200">
+                <div className="w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center text-[11px] font-bold">
+                  ✓
+                </div>
+                <span className="text-[13px] font-bold text-slate-800 whitespace-nowrap max-w-[180px] truncate">
+                  {selectedSig.name}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  router.push(`/signatories/${selectedSig.id}`);
+                  setSelectedSignatoryId(null);
+                }}
+                className="h-9 px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[13px] font-semibold flex items-center gap-1.5 shadow-sm transition-colors whitespace-nowrap cursor-pointer"
+              >
+                <Eye size={15} className="text-slate-500" />
+                <span>Attendance</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  handleOpenSetLeave(selectedSig);
+                  setSelectedSignatoryId(null);
+                }}
+                className="h-9 px-3.5 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 text-[13px] font-semibold flex items-center gap-1.5 shadow-sm transition-colors whitespace-nowrap cursor-pointer"
+              >
+                <Calendar size={15} />
+                <span>Set leave / OB</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setEditTarget(selectedSig);
+                  setShowSignatoryModal(true);
+                  setSelectedSignatoryId(null);
+                }}
+                className="h-9 px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[13px] font-semibold flex items-center gap-1.5 shadow-sm transition-colors whitespace-nowrap cursor-pointer"
+              >
+                <Edit2 size={14} className="text-slate-500" />
+                <span>Edit</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setSignatoryToDelete(selectedSig);
+                  setSelectedSignatoryId(null);
+                }}
+                className="h-9 px-3.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-[13px] font-semibold flex items-center gap-1.5 shadow-sm transition-colors whitespace-nowrap cursor-pointer"
+              >
+                <Trash2 size={14} />
+                <span>Remove</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setSelectedSignatoryId(null)}
+                className="h-8 w-8 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-600 flex items-center justify-center transition-colors cursor-pointer"
+                title="Clear selection"
+              >
+                <X size={15} />
+              </button>
+            </div>
+          );
+        })()}
 
       {/* ─── Confirm Delete Leave Record Modal ─── */}
       {leaveToDelete && (

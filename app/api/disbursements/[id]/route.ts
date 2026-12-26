@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { logAudit } from "@/lib/audit";
 import { requireRole } from "@/lib/auth-utils";
 import { auth } from "@/auth";
 import { calculateDvTaxes } from "@/lib/dv-tax";
@@ -163,15 +164,16 @@ export async function PATCH(
           include: { obr: true },
         });
         if (session?.user?.id) {
-          await tx.documentAuditLog.create({
-            data: {
-              documentType: "DISBURSEMENT_VOUCHER",
+          await logAudit(
+            {
+              documentType: target === "OBR" ? "OBR" : "DV",
               documentId: id,
               action: "PRINT",
               userId: session.user.id,
               notes: `Printed ${target}`,
             },
-          });
+            tx
+          );
         }
         return updatedDv;
       });
@@ -307,15 +309,16 @@ export async function PATCH(
       });
 
       if (session?.user?.id) {
-        await tx.documentAuditLog.create({
-          data: {
-            documentType: "DISBURSEMENT_VOUCHER",
+        await logAudit(
+          {
+            documentType: "DV",
             documentId: id,
             action: "UPDATE",
             userId: session.user.id,
             notes: `Updated DV | OBR (${tax.config.label})`,
           },
-        });
+          tx
+        );
       }
 
       return updatedDv;

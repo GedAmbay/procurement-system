@@ -20,6 +20,9 @@ export function getLivePreviewUrl(documentType: string, documentId: string): str
   if (type === "ACCEPTANCE" || type === "AIR") {
     return `/acceptances/${documentId}`;
   }
+  if (type === "DV" || type === "OBR") {
+    return `/disbursements/${documentId}`;
+  }
   return `/purchase-requests/${documentId}`;
 }
 

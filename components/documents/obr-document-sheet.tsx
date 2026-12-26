@@ -58,10 +58,10 @@ export function ObrDocumentSheet({
 
   return (
     <div
-      className="print-sheet bg-white text-black w-[210mm] min-h-[297mm] p-[12mm] shadow-lg mx-auto box-border text-[10px] leading-tight"
+      className="print-sheet bg-white text-black w-[210mm] min-h-[297mm] p-[12mm] shadow-lg mx-auto box-border text-[10px] leading-tight print:min-h-0"
       style={{ fontFamily: "Arial, Helvetica, sans-serif" }}
     >
-      <div className="border-[1.5px] border-black">
+      <div className="border-[1.5px] border-black print:break-inside-avoid [&_.grid>*]:min-w-0">
         {/* Header */}
         <div className="relative flex items-center justify-center py-2 px-4 border-b border-black min-h-[62px]">
           <img
@@ -168,7 +168,7 @@ export function ObrDocumentSheet({
         </div>
 
         {/* Main Table Body */}
-        <div className="grid grid-cols-[15%_49%_10%_10%_16%] border-b border-black min-h-[380px]">
+        <div className="grid grid-cols-[15%_49%_10%_10%_16%] border-b border-black min-h-[380px] print:min-h-[260px]">
           <div className="p-2 border-r border-black">
             <EditablePreviewInput
               value={data.responsibilityCenter}

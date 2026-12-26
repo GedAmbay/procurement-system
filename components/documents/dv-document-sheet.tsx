@@ -53,6 +53,14 @@ export function DvDocumentSheet({
 }: DvDocumentSheetProps) {
   const tax = calculateDvTaxes(data.grossAmount, data.dvType);
 
+  const getSingleLineNameClass = (name: string) => {
+    const len = (name || "").trim().length;
+    if (len > 34) return "text-[6.5px]";
+    if (len > 28) return "text-[7.5px]";
+    if (len > 22) return "text-[8.5px]";
+    return "text-[9.5px]";
+  };
+
   const renderCheckbox = (checked: boolean, onToggle: () => void, label?: string) => (
     <button
       type="button"
@@ -71,12 +79,12 @@ export function DvDocumentSheet({
 
   return (
     <div
-      className="print-sheet bg-white text-black w-[210mm] min-h-[297mm] p-[12mm] shadow-lg mx-auto box-border text-[10px] leading-tight"
+      className="print-sheet bg-white text-black w-[210mm] min-h-[297mm] p-[12mm] shadow-lg mx-auto box-border text-[10px] leading-tight print:min-h-0"
       style={{ fontFamily: "Arial, Helvetica, sans-serif" }}
     >
       <div className="text-right text-[10px] mb-1 pr-1">Annex B</div>
 
-      <div className="border-[1.5px] border-black">
+      <div className="border-[1.5px] border-black print:break-inside-avoid [&_.grid>*]:min-w-0">
         {/* Header */}
         <div className="relative flex items-center justify-center py-2 px-4 border-b border-black min-h-[62px]">
           <img
@@ -234,7 +242,7 @@ export function DvDocumentSheet({
         </div>
 
         {/* Explanation / Amount Body */}
-        <div className="grid grid-cols-[78%_22%] border-b border-black min-h-[340px]">
+        <div className="grid grid-cols-[78%_22%] border-b border-black min-h-[340px] print:min-h-[240px]">
           <div className="p-4 border-r border-black flex flex-col justify-start">
             <textarea
               value={data.explanation}
@@ -363,7 +371,7 @@ export function DvDocumentSheet({
                   disabled={disabled}
                   underline={false}
                   align="center"
-                  className="text-[9.5px] font-bold uppercase w-full"
+                  className={`${getSingleLineNameClass(data.certAName)} font-bold uppercase whitespace-nowrap w-full`}
                 />
                 <EditablePreviewInput
                   value={data.certAPosition}
@@ -408,7 +416,7 @@ export function DvDocumentSheet({
                   disabled={disabled}
                   underline={false}
                   align="center"
-                  className="text-[9.5px] font-bold uppercase w-full"
+                  className={`${getSingleLineNameClass(data.certBName)} font-bold uppercase whitespace-nowrap w-full`}
                 />
                 <EditablePreviewInput
                   value={data.certBPosition}
@@ -471,7 +479,7 @@ export function DvDocumentSheet({
                   disabled={disabled}
                   underline={false}
                   align="center"
-                  className="text-[9.5px] font-bold uppercase w-full"
+                  className={`${getSingleLineNameClass(data.certCName)} font-bold uppercase whitespace-nowrap w-full`}
                 />
               </div>
               <div className="px-1.5 py-0.5 flex flex-col justify-between">
@@ -556,18 +564,22 @@ export function DvDocumentSheet({
                 />
               </div>
             </div>
-            <div className="grid grid-cols-[23%_52%_25%] border-b border-black h-6">
+            <div className="grid grid-cols-[23%_52%_25%] border-b border-black min-h-[26px]">
               <div className="px-1 py-0.5 border-r border-black text-[8px] flex items-center">
                 Printed Name:
               </div>
               <div className="px-1.5 py-0.5 border-r border-black flex items-center justify-center">
-                <EditablePreviewInput
-                  value={data.receivedName}
-                  onChange={(v) => onChange("receivedName", v)}
+                <textarea
+                  rows={data.receivedName && data.receivedName.length > 26 ? 2 : 1}
+                  value={data.receivedName ?? ""}
                   disabled={disabled}
-                  underline={false}
-                  align="center"
-                  className="text-[9px] font-bold uppercase w-full"
+                  readOnly={disabled}
+                  onChange={(e) => onChange("receivedName", e.target.value)}
+                  className={`w-full resize-none bg-transparent outline-none text-center text-[9px] font-bold uppercase leading-tight px-0.5 rounded-[2px] ${
+                    !disabled
+                      ? "cursor-text hover:bg-blue-50/50 focus:bg-white focus:ring-1 focus:ring-blue-400 print:!bg-transparent print:!ring-0"
+                      : "cursor-default"
+                  }`}
                 />
               </div>
               <div />

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { logAudit } from "@/lib/audit";
 import bcrypt from "bcryptjs";
 import { userCreateSchema } from "@/lib/zod-schemas";
 import { requireRole } from "@/lib/auth-utils";
@@ -71,14 +72,12 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    await prisma.documentAuditLog.create({
-      data: {
-        documentType: "USER",
-        documentId: user.id,
-        action: "CREATE",
-        userId: roleCheck.user.id,
-        notes: `Created user account ${user.username} (${user.name}) with role ${user.role}.`,
-      },
+    await logAudit({
+      documentType: "USER",
+      documentId: user.id,
+      action: "CREATE",
+      userId: roleCheck.user.id,
+      notes: `Created user account ${user.username} (${user.name}) with role ${user.role}.`,
     });
 
     return NextResponse.json(user, { status: 201 });

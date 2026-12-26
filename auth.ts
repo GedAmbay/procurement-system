@@ -2,6 +2,7 @@ import NextAuth, { CredentialsSignin } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import { prisma } from "@/lib/prisma";
+import { logAudit } from "@/lib/audit";
 import bcrypt from "bcryptjs";
 
 const MAX_FAILED_ATTEMPTS = 5;
@@ -13,22 +14,6 @@ class AccountLockedError extends CredentialsSignin {
 
 class AccountInactiveError extends CredentialsSignin {
   code = "account_inactive";
-}
-
-async function logAuthEvent(userId: string, action: string, notes: string) {
-  try {
-    await prisma.documentAuditLog.create({
-      data: {
-        documentType: "AUTH",
-        documentId: userId,
-        action,
-        userId,
-        notes,
-      },
-    });
-  } catch {
-    // Non-blocking audit log write
-  }
 }
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
@@ -63,12 +48,24 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         if (!user) return null;
 
         if (!user.isActive) {
-          await logAuthEvent(user.id, "LOGIN_FAILED", "Login blocked: account is inactive.");
+          await logAudit({
+            documentType: "AUTH",
+            documentId: user.id,
+            action: "LOGIN_FAILED",
+            userId: user.id,
+            notes: "Login blocked: account is inactive.",
+          });
           throw new AccountInactiveError();
         }
 
         if (user.lockedUntil && user.lockedUntil > new Date()) {
-          await logAuthEvent(user.id, "LOGIN_FAILED", "Login blocked: account is temporarily locked.");
+          await logAudit({
+            documentType: "AUTH",
+            documentId: user.id,
+            action: "LOGIN_FAILED",
+            userId: user.id,
+            notes: "Login blocked: account is temporarily locked.",
+          });
           throw new AccountLockedError();
         }
 
@@ -86,13 +83,15 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             },
           });
 
-          await logAuthEvent(
-            user.id,
-            shouldLock ? "ACCOUNT_LOCKED" : "LOGIN_FAILED",
-            shouldLock
+          await logAudit({
+            documentType: "AUTH",
+            documentId: user.id,
+            action: shouldLock ? "ACCOUNT_LOCKED" : "LOGIN_FAILED",
+            userId: user.id,
+            notes: shouldLock
               ? "Account locked for 15 minutes after 5 failed login attempts."
-              : `Failed login attempt (${nextAttempts}/${MAX_FAILED_ATTEMPTS}).`
-          );
+              : `Failed login attempt (${nextAttempts}/${MAX_FAILED_ATTEMPTS}).`,
+          });
 
           if (shouldLock) {
             throw new AccountLockedError();
@@ -108,8 +107,6 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             lastLoginAt: new Date(),
           },
         });
-
-        await logAuthEvent(user.id, "LOGIN_SUCCESS", `Signed in as ${user.username}.`);
 
         return {
           id: user.id,

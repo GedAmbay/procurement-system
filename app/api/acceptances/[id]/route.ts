@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { logAudit } from "@/lib/audit";
 import { requireRole } from "@/lib/auth-utils";
 
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -17,6 +18,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
             pr: {
               include: {
                 office: true,
+                requestedBySignatory: true,
               }
             },
             abstract: {
@@ -26,6 +28,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
                     pr: {
                       include: {
                         office: true,
+                        requestedBySignatory: true,
                       }
                     }
                   }
@@ -179,14 +182,12 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
     }
 
     if (roleCheck.user?.id) {
-      await prisma.documentAuditLog.create({
-        data: {
-          documentType: "ACCEPTANCE",
-          documentId: id,
-          action: "SAVE",
-          userId: roleCheck.user.id,
-          metadata: JSON.stringify({ savedBy: roleCheck.user.name }),
-        },
+      await logAudit({
+        documentType: "ACCEPTANCE",
+        documentId: id,
+        action: "UPDATE",
+        userId: roleCheck.user.id,
+        notes: "Updated Inspection & Acceptance Report",
       });
     }
 

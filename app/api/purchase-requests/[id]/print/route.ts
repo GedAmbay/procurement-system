@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { logAudit } from "@/lib/audit";
 import { auth } from "@/auth";
 import { requireRole } from "@/lib/auth-utils";
 
@@ -21,15 +22,17 @@ export async function POST(
     if (!pr) return NextResponse.json({ error: "PR not found" }, { status: 404 });
 
     const updatedPR = await prisma.$transaction(async (tx) => {
-      // 1. Log the print action
-      await tx.documentAuditLog.create({
-        data: {
+      // 1. Log the print action (coalesced)
+      await logAudit(
+        {
           documentType: "PR",
           documentId: id,
-          action: pr.printCount === 0 ? "PRINTED" : "REPRINTED",
+          action: "PRINT",
           userId: user.id,
+          notes: pr.printCount === 0 ? "Printed PR" : "Reprinted PR",
         },
-      });
+        tx
+      );
 
       // 2. Increment print count
       return await tx.purchaseRequest.update({

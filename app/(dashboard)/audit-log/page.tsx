@@ -72,6 +72,8 @@ const DOC_TYPES = [
   { value: "ABSTRACT", label: "Abstract of Canvass" },
   { value: "PO", label: "Purchase Order (PO)" },
   { value: "ACCEPTANCE", label: "Inspection & Acceptance (AIR)" },
+  { value: "DV", label: "Disbursement Voucher (DV)" },
+  { value: "OBR", label: "Obligation Request (OBR)" },
   { value: "AUTH", label: "Authentication & Security" },
   { value: "USER", label: "User Account Management" },
 ];
@@ -79,13 +81,11 @@ const DOC_TYPES = [
 const ACTIONS = [
   { value: "ALL", label: "All Actions" },
   { value: "CREATE", label: "Created" },
-  { value: "UPDATE", label: "Updated / Saved" },
+  { value: "UPDATE", label: "Updated" },
   { value: "STATUS_CHANGE", label: "Status Change" },
   { value: "PRINT", label: "Printed" },
   { value: "FINALIZE", label: "Finalized" },
-  { value: "OPENED", label: "Viewed / Opened" },
   { value: "DELETE", label: "Deleted" },
-  { value: "LOGIN_SUCCESS", label: "Sign In Success" },
   { value: "LOGIN_FAILED", label: "Sign In Failed" },
   { value: "ACCOUNT_LOCKED", label: "Account Locked" },
   { value: "ACCOUNT_UNLOCKED", label: "Account Unlocked" },
@@ -168,6 +168,9 @@ function getDocBadgeColor(docType: string) {
   if (norm === "ACCEPTANCE" || norm === "AIR" || norm.includes("INSPECTION")) {
     return "bg-purple-100 text-purple-800 border-purple-200";
   }
+  if (norm === "DV" || norm.includes("DISBURSEMENT") || norm === "OBR") {
+    return "bg-teal-100 text-teal-800 border-teal-200";
+  }
   return "bg-slate-100 text-slate-800 border-slate-200";
 }
 
@@ -184,6 +187,7 @@ export default function AuditLogPage() {
   const [userOptions, setUserOptions] = useState<UserOption[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [refreshing, setRefreshing] = useState<boolean>(false);
+  const [cleaningUp, setCleaningUp] = useState<boolean>(false);
   const [refreshTrigger, setRefreshTrigger] = useState<number>(0);
 
   // Filters state
@@ -303,6 +307,24 @@ export default function AuditLogPage() {
     toast.success("Audit trail export started");
   };
 
+  const handleCleanupLogs = async () => {
+    if (!window.confirm("Remove legacy view/login-success logs and routine edits/prints older than 180 days? Critical creation, finalization, deletion, and security records are preserved.")) {
+      return;
+    }
+    setCleaningUp(true);
+    try {
+      const res = await fetch("/api/audit-logs?days=180", { method: "DELETE" });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Cleanup failed");
+      toast.success(`Cleaned up ${data.deletedCount ?? 0} old/noisy audit log entries`);
+      setRefreshTrigger((prev) => prev + 1);
+    } catch (err: unknown) {
+      toast.error((err as Error)?.message || "Failed to clean up logs");
+    } finally {
+      setCleaningUp(false);
+    }
+  };
+
   // Check role authorization
   const userRole = (session?.user as { role?: string } | undefined)?.role;
   const isAuthorized = userRole === "ADMIN" || userRole === "BAC_SECRETARIAT";
@@ -353,6 +375,19 @@ export default function AuditLogPage() {
         </div>
 
         <div className="flex items-center gap-2.5 shrink-0">
+          {userRole === "ADMIN" && (
+            <button
+              type="button"
+              onClick={handleCleanupLogs}
+              disabled={cleaningUp}
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold shadow-2xs transition-colors cursor-pointer disabled:opacity-50"
+              title="Prune legacy view logs and routine edits older than 180 days"
+            >
+              <Trash2 size={14} />
+              <span>{cleaningUp ? "Cleaning..." : "Clean Up Logs"}</span>
+            </button>
+          )}
+
           <button
             type="button"
             onClick={handleManualRefresh}

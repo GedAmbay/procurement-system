@@ -37,6 +37,10 @@ export async function GET(request: NextRequest) {
         where.documentType = { in: ["ABSTRACT", "ABSTRACT_OF_CANVASS"] };
       } else if (documentType === "ACCEPTANCE") {
         where.documentType = { in: ["ACCEPTANCE", "AIR", "INSPECTION"] };
+      } else if (documentType === "DV") {
+        where.documentType = { in: ["DV", "DISBURSEMENT_VOUCHER"] };
+      } else if (documentType === "OBR") {
+        where.documentType = { in: ["OBR", "OBLIGATION_REQUEST"] };
       } else {
         where.documentType = documentType;
       }
@@ -45,7 +49,9 @@ export async function GET(request: NextRequest) {
     // Action filter
     if (action && action !== "ALL") {
       if (action === "UPDATE") {
-        where.action = { in: ["UPDATE", "SAVE"] };
+        where.action = { in: ["UPDATE", "SAVE", "UPDATE_PR_NUMBER"] };
+      } else if (action === "PRINT") {
+        where.action = { in: ["PRINT", "PRINTED", "REPRINTED"] };
       } else {
         where.action = action;
       }
@@ -184,6 +190,45 @@ export async function GET(request: NextRequest) {
     console.error("Audit log API error:", error);
     return NextResponse.json(
       { error: (error as Error)?.message || "Failed to fetch audit logs" },
+      { status: 500 }
+    );
+  }
+}
+
+/**
+ * Prunes legacy noisy rows (OPENED, LOGIN_SUCCESS) and non-critical logs older than `days` (default 180).
+ * Preserves CREATE, FINALIZE, STATUS_CHANGE, DELETE, and critical security events.
+ */
+export async function DELETE(request: NextRequest) {
+  const roleCheck = await requireRole(["ADMIN"]);
+  if (!roleCheck.authorized) return roleCheck.response;
+
+  try {
+    const { searchParams } = new URL(request.url);
+    const days = Math.max(30, parseInt(searchParams.get("days") || "180", 10) || 180);
+    const cutoff = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+
+    const result = await prisma.documentAuditLog.deleteMany({
+      where: {
+        OR: [
+          { action: { in: ["OPENED", "LOGIN_SUCCESS"] } },
+          {
+            createdAt: { lt: cutoff },
+            action: { in: ["UPDATE", "SAVE", "PRINT", "PRINTED", "REPRINTED", "LOGIN_FAILED"] },
+          },
+        ],
+      },
+    });
+
+    return NextResponse.json({
+      success: true,
+      deletedCount: result.count,
+      retentionDays: days,
+    });
+  } catch (error: unknown) {
+    console.error("Audit log cleanup error:", error);
+    return NextResponse.json(
+      { error: (error as Error)?.message || "Failed to clean up audit logs" },
       { status: 500 }
     );
   }

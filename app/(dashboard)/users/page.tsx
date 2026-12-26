@@ -8,14 +8,10 @@ import {
   CheckCircle2,
   Shield,
   Building2,
-  Pencil,
-  Trash2,
   UserX,
-  UserCheck,
   Lock,
   KeyRound,
   Unlock,
-  Eye,
   Clock,
 } from "lucide-react";
 import DataTable from "@/components/ui/data-table";
@@ -458,184 +454,6 @@ export default function UsersPage() {
         </span>
       ),
     },
-    {
-      key: "actions",
-      label: "Actions",
-      align: "center",
-      width: "13%",
-      render: (row: User) => {
-        const isSelf = row.id === currentUserId || row.username === currentUsername;
-        const isLocked = Boolean(row.lockedUntil && new Date(row.lockedUntil) > new Date());
-        return (
-          <div
-            style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "0.375rem" }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              type="button"
-              onClick={() => router.push(`/users/${row.id}`)}
-              title="Open User Profile"
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                justifyContent: "center",
-                width: "28px",
-                height: "28px",
-                borderRadius: "6px",
-                border: "1px solid #e2e8f0",
-                background: "#ffffff",
-                color: "#475569",
-                cursor: "pointer",
-                transition: "all 0.15s",
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.color = "#2563eb";
-                e.currentTarget.style.borderColor = "#93c5fd";
-                e.currentTarget.style.background = "#eff6ff";
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.color = "#475569";
-                e.currentTarget.style.borderColor = "#e2e8f0";
-                e.currentTarget.style.background = "#ffffff";
-              }}
-            >
-              <Eye size={13} />
-            </button>
-            {isLocked && (
-              <button
-                type="button"
-                onClick={() => handleUnlockUser(row)}
-                title="Unlock Account"
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  width: "28px",
-                  height: "28px",
-                  borderRadius: "6px",
-                  border: "1px solid #fecaca",
-                  background: "#fef2f2",
-                  color: "#dc2626",
-                  cursor: "pointer",
-                  transition: "all 0.15s",
-                }}
-              >
-                <Unlock size={13} />
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => {
-                setEditTarget(row);
-                setShowModal(true);
-              }}
-              title="Edit Account"
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                justifyContent: "center",
-                width: "28px",
-                height: "28px",
-                borderRadius: "6px",
-                border: "1px solid #e2e8f0",
-                background: "#ffffff",
-                color: "#475569",
-                cursor: "pointer",
-                transition: "all 0.15s",
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.color = "#2563eb";
-                e.currentTarget.style.borderColor = "#93c5fd";
-                e.currentTarget.style.background = "#eff6ff";
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.color = "#475569";
-                e.currentTarget.style.borderColor = "#e2e8f0";
-                e.currentTarget.style.background = "#ffffff";
-              }}
-            >
-              <Pencil size={13} />
-            </button>
-
-            <button
-              type="button"
-              disabled={isSelf}
-              onClick={() => setToggleTarget({ user: row, targetActive: !row.isActive })}
-              title={
-                isSelf
-                  ? "Cannot deactivate your own account"
-                  : row.isActive
-                  ? "Make Account Inactive"
-                  : "Activate Account"
-              }
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                justifyContent: "center",
-                width: "28px",
-                height: "28px",
-                borderRadius: "6px",
-                border: "1px solid #e2e8f0",
-                background: "#ffffff",
-                color: isSelf ? "#cbd5e1" : row.isActive ? "#d97706" : "#16a34a",
-                cursor: isSelf ? "not-allowed" : "pointer",
-                transition: "all 0.15s",
-              }}
-              onMouseEnter={(e) => {
-                if (!isSelf) {
-                  e.currentTarget.style.background = row.isActive ? "#fef3c7" : "#f0fdf4";
-                  e.currentTarget.style.borderColor = row.isActive ? "#fde68a" : "#bbf7d0";
-                }
-              }}
-              onMouseLeave={(e) => {
-                if (!isSelf) {
-                  e.currentTarget.style.background = "#ffffff";
-                  e.currentTarget.style.borderColor = "#e2e8f0";
-                }
-              }}
-            >
-              {row.isActive ? <UserX size={13} /> : <UserCheck size={13} />}
-            </button>
-
-            <button
-              type="button"
-              disabled={isSelf}
-              onClick={() => setDeleteTarget(row)}
-              title={isSelf ? "Cannot delete your own account" : "Delete Account"}
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                justifyContent: "center",
-                width: "28px",
-                height: "28px",
-                borderRadius: "6px",
-                border: "1px solid #e2e8f0",
-                background: "#ffffff",
-                color: isSelf ? "#cbd5e1" : "#ef4444",
-                cursor: isSelf ? "not-allowed" : "pointer",
-                transition: "all 0.15s",
-              }}
-              onMouseEnter={(e) => {
-                if (!isSelf) {
-                  e.currentTarget.style.color = "#dc2626";
-                  e.currentTarget.style.borderColor = "#fca5a5";
-                  e.currentTarget.style.background = "#fef2f2";
-                }
-              }}
-              onMouseLeave={(e) => {
-                if (!isSelf) {
-                  e.currentTarget.style.color = "#ef4444";
-                  e.currentTarget.style.borderColor = "#e2e8f0";
-                  e.currentTarget.style.background = "#ffffff";
-                }
-              }}
-            >
-              <Trash2 size={13} />
-            </button>
-          </div>
-        );
-      },
-    },
   ];
 
   const userFields = [
@@ -684,8 +502,6 @@ export default function UsersPage() {
         filterKey="role"
         filterTabs={[
           { label: "All Roles", value: null },
-          { label: "System Administrator", value: "ADMIN" },
-          { label: "BAC Secretariat", value: "BAC_SECRETARIAT" },
           { label: "Clerk", value: "END_USER" },
         ]}
         departmentFilterKey={(row) => row.office?.name || "No Office Assigned"}
@@ -720,6 +536,19 @@ export default function UsersPage() {
                 return;
               }
               setToggleTarget({ user: row, targetActive: !row.isActive });
+            },
+          },
+          {
+            label: "Unlock Account",
+            icon: <Unlock size={16} />,
+            color: "#dc2626",
+            onClick: (row: User) => {
+              const isLocked = Boolean(row.lockedUntil && new Date(row.lockedUntil) > new Date());
+              if (!isLocked) {
+                toast.info(`${row.username} is not currently locked`);
+                return;
+              }
+              handleUnlockUser(row);
             },
           },
         ]}

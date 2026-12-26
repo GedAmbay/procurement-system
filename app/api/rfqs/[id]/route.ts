@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { logAudit } from "@/lib/audit";
 import { auth } from "@/auth";
 import { requireRole } from "@/lib/auth-utils";
 import { syncRfqStatus, syncRfqItemsWithPr } from "@/lib/rfq-status";
@@ -240,14 +241,12 @@ export async function PATCH(
 
       const user = session.user as any;
       if (user?.id) {
-        await prisma.documentAuditLog.create({
-          data: {
-            documentType: "RFQ",
-            documentId: id,
-            action: "SAVE",
-            userId: user.id,
-            metadata: JSON.stringify({ savedBy: user.name }),
-          },
+        await logAudit({
+          documentType: "RFQ",
+          documentId: id,
+          action: "UPDATE",
+          userId: user.id,
+          notes: "Updated RFQ details",
         });
       }
 

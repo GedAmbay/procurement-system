@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { logAudit } from "@/lib/audit";
 import bcrypt from "bcryptjs";
 import { validatePasswordStrength } from "@/lib/password";
 
@@ -65,14 +66,12 @@ export async function POST(req: NextRequest) {
     },
   });
 
-  await prisma.documentAuditLog.create({
-    data: {
-      documentType: "AUTH",
-      documentId: user.id,
-      action: "PASSWORD_CHANGED",
-      userId: user.id,
-      notes: `User ${user.username} changed their password.`,
-    },
+  await logAudit({
+    documentType: "AUTH",
+    documentId: user.id,
+    action: "PASSWORD_CHANGED",
+    userId: user.id,
+    notes: `User ${user.username} changed their password.`,
   });
 
   return NextResponse.json({ success: true });

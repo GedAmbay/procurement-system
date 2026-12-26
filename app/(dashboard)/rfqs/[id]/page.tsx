@@ -843,29 +843,38 @@ export default function RfqLivePreviewPage() {
               <ZoomIn size={18} />
             </button>
             <div className="w-[1px] h-6 bg-slate-300 mx-1"></div>
-            <button
-              type="button"
-              onClick={() => setTargetRows((r) => Math.max(r - 1, 0))}
-              className="p-2 hover:bg-slate-100 rounded-full transition-colors"
-              title="Remove Row"
-            >
-              <Minus size={18} />
-            </button>
-            <div
-              className="px-2 font-bold text-xs flex flex-col items-center justify-center h-full"
-              title="Target Table Rows"
-            >
-              <span className="leading-none">{targetRows}</span>
-              <span className="text-[9px] leading-none text-slate-400">Rows</span>
-            </div>
-            <button
-              type="button"
-              onClick={() => setTargetRows((r) => r + 1)}
-              className="p-2 hover:bg-slate-100 rounded-full transition-colors"
-              title="Add Row"
-            >
-              <Plus size={18} />
-            </button>
+            {(() => {
+              const minRows = (rfq?.lineItems || []).length;
+              const displayedRows = Math.max(targetRows, minRows);
+              return (
+                <>
+                  <button
+                    type="button"
+                    disabled={displayedRows <= minRows}
+                    onClick={() => setTargetRows((r) => Math.max(Math.max(r, minRows) - 1, minRows))}
+                    className="p-2 hover:bg-slate-100 rounded-full transition-colors disabled:opacity-35 disabled:pointer-events-none"
+                    title="Remove Row"
+                  >
+                    <Minus size={18} />
+                  </button>
+                  <div
+                    className="px-2.5 font-bold text-xs flex items-center gap-1 whitespace-nowrap h-full"
+                    title="Target Table Rows"
+                  >
+                    <span>{displayedRows}</span>
+                    <span className="text-[11px] font-medium text-slate-400">rows</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setTargetRows((r) => Math.max(r, minRows) + 1)}
+                    className="p-2 hover:bg-slate-100 rounded-full transition-colors"
+                    title="Add Row"
+                  >
+                    <Plus size={18} />
+                  </button>
+                </>
+              );
+            })()}
           </div>
 
           <div className="flex-1 w-full min-w-0 max-w-full overflow-auto p-4 sm:p-6 md:p-8 print:!p-0 print:!m-0 print:!bg-white print:!block print:!overflow-visible print:!h-auto print:!w-full">
